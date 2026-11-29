@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BGT-People</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      .email-container {
+        max-width: 600px;
+        margin: 30px auto;
+        background: #0e121a;
+        border-radius: 12px;
+        box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        border: 1px solid #1f2937;
+      }
+
+      .email-header {
+        background: linear-gradient(to right, #256bb2, #000000);
+        padding: 20px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-header h1 {
+        margin: 0;
+        font-size: 26px;
+        color: #60a5fa;
+      }
+
+      .email-body {
+        padding: 24px;
+      }
+
+      .email-body p {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+      }
+
+      .highlight {
+        font-weight: bold;
+        color: #60a5fa;
+      }
+
+      .button-container {
+        text-align: center;
+        margin: 30px 0;
+      }
+
+      .cta-button {
+        background-color: #3b82f6;
+        color: #ffffff;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+      }
+
+      .cta-button:hover {
+        background-color: #2563eb;
+      }
+
+      .email-footer {
+        background-color: #0b0e14;
+        padding: 20px;
+        font-size: 14px;
+        color: #6b7280;
+        text-align: center;
+        border-top: 1px solid #1f2937;
+      }
+
+      a {
+        color: #60a5fa;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-container">
+      <div class="email-header">
+        <h1>You're Invited to Join BGT-People</h1>
+      </div>
+      <div class="email-body">
+        <p>Hello <span class="highlight"><%= user.name %></span>,</p>
+
+        <p>
+          You've been invited to join the
+          <span class="highlight">BGT-People</span> platform — a place to
+          connect, collaborate, and grow with amazing professionals.
+        </p>
+
+        <p>
+          Get started by clicking the button below. It only takes a few moments
+          to activate your account and join the conversation.
+        </p>
+
+        <div class="button-container">
+          <a href="<%= invitationLink %>" class="cta-button"
+            >Accept Invitation</a
+          >
+        </div>
+
+        <p>
+          If you weren’t expecting this invitation, feel free to ignore this
+          email.
+        </p>
+        <p>We’re excited to welcome you on board!</p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@codexuslabs.com">support@codexuslabs.com</a>
+        </p>
+        <p>© 2025 BGT-People. All rights reserved.</p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Refund Processed</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        color: #f76c6c;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333333;
+      }
+      .email-header {
+        background: linear-gradient(to right, #b22222, #000000);
+        padding: 20px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-body {
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888888;
+      }
+      .highlight {
+        color: #f76c6c;
+        font-weight: bold;
+      }
+      .details-table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+      }
+      .details-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid #333;
+      }
+      .details-table td:first-child {
+        color: #bbbbbb;
+        width: 40%;
+      }
+      .details-table td:last-child {
+        color: #ffffff;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <div class="email-header">
+        <h1>Refund Processed</h1>
+      </div>
+      <div class="email-body">
+        <p>Dear <span class="highlight"><%= user.name %></span>,</p>
+        <p>
+          We have successfully processed your refund request. Below are the refund details:
+        </p>
+
+        <table class="details-table">
+          <tr>
+            <td>Refund ID:</td>
+            <td><%= refundId %></td>
+          </tr>
+          <tr>
+            <td>Amount Refunded:</td>
+            <td>₹<%= amount %></td>
+          </tr>
+          <tr>
+            <td>Refund Date:</td>
+            <td><%= refundDate %></td>
+          </tr>
+          <tr>
+            <td>Original Payment ID:</td>
+            <td><%= paymentId %></td>
+          </tr>
+          <tr>
+            <td>Mode of Refund:</td>
+            <td><%= refundMode %></td>
+          </tr>
+        </table>
+
+        <p>
+          If you don’t see the refund in your account within <span class="highlight">5–7 business days</span>, please contact your bank or payment provider.
+        </p>
+
+        <p>
+          For further assistance, feel free to contact our support team.
+        </p>
+
+        <p>
+          Thank you for your patience.<br />
+          – <span class="highlight"><%= companyName %></span>
+        </p>
+
+        <p>
+          <strong>Company Address:</strong><br />
+          <%= companyAddress %>
+        </p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@<%= companyDomain %>">support@<%= companyDomain %></a>
+        </p>
+        <p>© <%= new Date().getFullYear() %> <%= companyName %>. All rights reserved.</p>
+      </div>
+    </div>
+  </body>
+</html>

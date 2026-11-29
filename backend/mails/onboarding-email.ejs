@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complete Your Onboarding</title>
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0e0e10;
+        color: #e4e4e7;
+      }
+      a {
+        color: #4fbcff;
+        text-decoration: none;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        color: #ffffff;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 40px auto;
+        background-color: #1c1c1f;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid #2e2e33;
+      }
+      .email-header {
+        background: linear-gradient(90deg, #4f46e5, #3b82f6);
+        padding: 30px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-body {
+        padding: 30px;
+        color: #e4e4e7;
+      }
+      .email-footer {
+        background-color: #121214;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #8b8b92;
+        border-top: 1px solid #2e2e33;
+      }
+      .button {
+        display: inline-block;
+        background: linear-gradient(90deg, #4f46e5, #3b82f6);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        padding: 14px 28px;
+        border-radius: 8px;
+        margin-top: 20px;
+        text-decoration: none;
+      }
+      .button:hover {
+        background: linear-gradient(90deg, #4338ca, #2563eb);
+      }
+      strong {
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <div class="email-header">
+        <h1>Complete Your Onboarding</h1>
+      </div>
+      <div class="email-body">
+        <p>Hello <%= name %>,</p>
+        <p>
+          Welcome to our team! We're thrilled to have you onboard. To complete
+          your onboarding process, please click the button below:
+        </p>
+        <a href="<%= onboardingLink %>" class="button">Complete Onboarding</a>
+        <p>Your employee ID is: <strong><%= employeeId %></strong></p>
+        <p>
+          Please complete your onboarding at your earliest convenience — this
+          link will expire once your onboarding is done.
+        </p>
+        <p>
+          If you have any questions or need help, our HR team is ready to assist
+          you anytime.
+        </p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@codexuslabs.com">support@codexuslabs.com</a>
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

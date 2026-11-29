@@ -1,0 +1,1247 @@
+[
+  {
+    "name": "Aruba",
+    "currency": "AWG",
+    "flag": "🇦🇼"
+  },
+  {
+    "name": "Afghanistan",
+    "currency": null,
+    "flag": "🇦🇫"
+  },
+  {
+    "name": "Angola",
+    "currency": null,
+    "flag": "🇦🇴"
+  },
+  {
+    "name": "Anguilla",
+    "currency": null,
+    "flag": "🇦🇮"
+  },
+  {
+    "name": "Åland Islands",
+    "currency": null,
+    "flag": "🇦🇽"
+  },
+  {
+    "name": "Albania",
+    "currency": "ALL",
+    "flag": "🇦🇱"
+  },
+  {
+    "name": "Andorra",
+    "currency": null,
+    "flag": "🇦🇩"
+  },
+  {
+    "name": "United Arab Emirates",
+    "currency": "AED",
+    "flag": "🇦🇪"
+  },
+  {
+    "name": "Argentina",
+    "currency": "ARS",
+    "flag": "🇦🇷"
+  },
+  {
+    "name": "Armenia",
+    "currency": "AMD",
+    "flag": "🇦🇲"
+  },
+  {
+    "name": "American Samoa",
+    "currency": null,
+    "flag": "🇦🇸"
+  },
+  {
+    "name": "Antarctica",
+    "currency": null,
+    "flag": "🇦🇶"
+  },
+  {
+    "name": "French Southern Territories",
+    "currency": null,
+    "flag": "🇹🇫"
+  },
+  {
+    "name": "Antigua and Barbuda",
+    "currency": null,
+    "flag": "🇦🇬"
+  },
+  {
+    "name": "Australia",
+    "currency": "AUD",
+    "flag": "🇦🇺"
+  },
+  {
+    "name": "Austria",
+    "currency": null,
+    "flag": "🇦🇹"
+  },
+  {
+    "name": "Azerbaijan",
+    "currency": null,
+    "flag": "🇦🇿"
+  },
+  {
+    "name": "Burundi",
+    "currency": "BIF",
+    "flag": "🇧🇮"
+  },
+  {
+    "name": "Belgium",
+    "currency": null,
+    "flag": "🇧🇪"
+  },
+  {
+    "name": "Benin",
+    "currency": null,
+    "flag": "🇧🇯"
+  },
+  {
+    "name": "Bonaire, Sint Eustatius and Saba",
+    "currency": null,
+    "flag": "🇧🇶"
+  },
+  {
+    "name": "Burkina Faso",
+    "currency": null,
+    "flag": "🇧🇫"
+  },
+  {
+    "name": "Bangladesh",
+    "currency": "BDT",
+    "flag": "🇧🇩"
+  },
+  {
+    "name": "Bulgaria",
+    "currency": null,
+    "flag": "🇧🇬"
+  },
+  {
+    "name": "Bahrain",
+    "currency": "BHD",
+    "flag": "🇧🇭"
+  },
+  {
+    "name": "Bahamas",
+    "currency": "BSD",
+    "flag": "🇧🇸"
+  },
+  {
+    "name": "Bosnia and Herzegovina",
+    "currency": null,
+    "flag": "🇧🇦"
+  },
+  {
+    "name": "Saint Barthélemy",
+    "currency": null,
+    "flag": "🇧🇱"
+  },
+  {
+    "name": "Belarus",
+    "currency": null,
+    "flag": "🇧🇾"
+  },
+  {
+    "name": "Belize",
+    "currency": "BZD",
+    "flag": "🇧🇿"
+  },
+  {
+    "name": "Bermuda",
+    "currency": "BMD",
+    "flag": "🇧🇲"
+  },
+  {
+    "name": "Bolivia, Plurinational State of",
+    "currency": "BOB",
+    "flag": "🇧🇴"
+  },
+  {
+    "name": "Brazil",
+    "currency": null,
+    "flag": "🇧🇷"
+  },
+  {
+    "name": "Barbados",
+    "currency": "BBD",
+    "flag": "🇧🇧"
+  },
+  {
+    "name": "Brunei Darussalam",
+    "currency": "BND",
+    "flag": "🇧🇳"
+  },
+  {
+    "name": "Bhutan",
+    "currency": "BTN",
+    "flag": "🇧🇹"
+  },
+  {
+    "name": "Bouvet Island",
+    "currency": null,
+    "flag": "🇧🇻"
+  },
+  {
+    "name": "Botswana",
+    "currency": "BWP",
+    "flag": "🇧🇼"
+  },
+  {
+    "name": "Central African Republic",
+    "currency": null,
+    "flag": "🇨🇫"
+  },
+  {
+    "name": "Canada",
+    "currency": "CAD",
+    "flag": "🇨🇦"
+  },
+  {
+    "name": "Cocos (Keeling) Islands",
+    "currency": null,
+    "flag": "🇨🇨"
+  },
+  {
+    "name": "Switzerland",
+    "currency": "CHF",
+    "flag": "🇨🇭"
+  },
+  {
+    "name": "Chile",
+    "currency": "CLP",
+    "flag": "🇨🇱"
+  },
+  {
+    "name": "China",
+    "currency": "CNY",
+    "flag": "🇨🇳"
+  },
+  {
+    "name": "Côte d'Ivoire",
+    "currency": null,
+    "flag": "🇨🇮"
+  },
+  {
+    "name": "Cameroon",
+    "currency": null,
+    "flag": "🇨🇲"
+  },
+  {
+    "name": "Congo, The Democratic Republic of the",
+    "currency": null,
+    "flag": "🇨🇩"
+  },
+  {
+    "name": "Congo",
+    "currency": null,
+    "flag": "🇨🇬"
+  },
+  {
+    "name": "Cook Islands",
+    "currency": null,
+    "flag": "🇨🇰"
+  },
+  {
+    "name": "Colombia",
+    "currency": "COP",
+    "flag": "🇨🇴"
+  },
+  {
+    "name": "Comoros",
+    "currency": "KMF",
+    "flag": "🇰🇲"
+  },
+  {
+    "name": "Cabo Verde",
+    "currency": "CVE",
+    "flag": "🇨🇻"
+  },
+  {
+    "name": "Costa Rica",
+    "currency": "CRC",
+    "flag": "🇨🇷"
+  },
+  {
+    "name": "Cuba",
+    "currency": "CUP",
+    "flag": "🇨🇺"
+  },
+  {
+    "name": "Curaçao",
+    "currency": null,
+    "flag": "🇨🇼"
+  },
+  {
+    "name": "Christmas Island",
+    "currency": null,
+    "flag": "🇨🇽"
+  },
+  {
+    "name": "Cayman Islands",
+    "currency": "KYD",
+    "flag": "🇰🇾"
+  },
+  {
+    "name": "Cyprus",
+    "currency": null,
+    "flag": "🇨🇾"
+  },
+  {
+    "name": "Czechia",
+    "currency": "CZK",
+    "flag": "🇨🇿"
+  },
+  {
+    "name": "Germany",
+    "currency": null,
+    "flag": "🇩🇪"
+  },
+  {
+    "name": "Djibouti",
+    "currency": "DJF",
+    "flag": "🇩🇯"
+  },
+  {
+    "name": "Dominica",
+    "currency": null,
+    "flag": "🇩🇲"
+  },
+  {
+    "name": "Denmark",
+    "currency": "DKK",
+    "flag": "🇩🇰"
+  },
+  {
+    "name": "Dominican Republic",
+    "currency": "DOP",
+    "flag": "🇩🇴"
+  },
+  {
+    "name": "Algeria",
+    "currency": "DZD",
+    "flag": "🇩🇿"
+  },
+  {
+    "name": "Ecuador",
+    "currency": null,
+    "flag": "🇪🇨"
+  },
+  {
+    "name": "Egypt",
+    "currency": "EGP",
+    "flag": "🇪🇬"
+  },
+  {
+    "name": "Eritrea",
+    "currency": "ERN",
+    "flag": "🇪🇷"
+  },
+  {
+    "name": "Western Sahara",
+    "currency": null,
+    "flag": "🇪🇭"
+  },
+  {
+    "name": "Spain",
+    "currency": null,
+    "flag": "🇪🇸"
+  },
+  {
+    "name": "Estonia",
+    "currency": null,
+    "flag": "🇪🇪"
+  },
+  {
+    "name": "Ethiopia",
+    "currency": null,
+    "flag": "🇪🇹"
+  },
+  {
+    "name": "Finland",
+    "currency": null,
+    "flag": "🇫🇮"
+  },
+  {
+    "name": "Fiji",
+    "currency": "FJD",
+    "flag": "🇫🇯"
+  },
+  {
+    "name": "Falkland Islands (Malvinas)",
+    "currency": "FKP",
+    "flag": "🇫🇰"
+  },
+  {
+    "name": "France",
+    "currency": null,
+    "flag": "🇫🇷"
+  },
+  {
+    "name": "Faroe Islands",
+    "currency": null,
+    "flag": "🇫🇴"
+  },
+  {
+    "name": "Micronesia, Federated States of",
+    "currency": null,
+    "flag": "🇫🇲"
+  },
+  {
+    "name": "Gabon",
+    "currency": null,
+    "flag": "🇬🇦"
+  },
+  {
+    "name": "United Kingdom",
+    "currency": "GBP",
+    "flag": "🇬🇧"
+  },
+  {
+    "name": "Georgia",
+    "currency": null,
+    "flag": "🇬🇪"
+  },
+  {
+    "name": "Guernsey",
+    "currency": null,
+    "flag": "🇬🇬"
+  },
+  {
+    "name": "Ghana",
+    "currency": null,
+    "flag": "🇬🇭"
+  },
+  {
+    "name": "Gibraltar",
+    "currency": "GIP",
+    "flag": "🇬🇮"
+  },
+  {
+    "name": "Guinea",
+    "currency": "GNF",
+    "flag": "🇬🇳"
+  },
+  {
+    "name": "Guadeloupe",
+    "currency": null,
+    "flag": "🇬🇵"
+  },
+  {
+    "name": "Gambia",
+    "currency": "GMD",
+    "flag": "🇬🇲"
+  },
+  {
+    "name": "Guinea-Bissau",
+    "currency": null,
+    "flag": "🇬🇼"
+  },
+  {
+    "name": "Equatorial Guinea",
+    "currency": null,
+    "flag": "🇬🇶"
+  },
+  {
+    "name": "Greece",
+    "currency": null,
+    "flag": "🇬🇷"
+  },
+  {
+    "name": "Grenada",
+    "currency": null,
+    "flag": "🇬🇩"
+  },
+  {
+    "name": "Greenland",
+    "currency": null,
+    "flag": "🇬🇱"
+  },
+  {
+    "name": "Guatemala",
+    "currency": "GTQ",
+    "flag": "🇬🇹"
+  },
+  {
+    "name": "French Guiana",
+    "currency": null,
+    "flag": "🇬🇫"
+  },
+  {
+    "name": "Guam",
+    "currency": null,
+    "flag": "🇬🇺"
+  },
+  {
+    "name": "Guyana",
+    "currency": "GYD",
+    "flag": "🇬🇾"
+  },
+  {
+    "name": "Hong Kong",
+    "currency": "HKD",
+    "flag": "🇭🇰"
+  },
+  {
+    "name": "Heard Island and McDonald Islands",
+    "currency": null,
+    "flag": "🇭🇲"
+  },
+  {
+    "name": "Honduras",
+    "currency": "HNL",
+    "flag": "🇭🇳"
+  },
+  {
+    "name": "Croatia",
+    "currency": "HRK",
+    "flag": "🇭🇷"
+  },
+  {
+    "name": "Haiti",
+    "currency": "HTG",
+    "flag": "🇭🇹"
+  },
+  {
+    "name": "Hungary",
+    "currency": "HUF",
+    "flag": "🇭🇺"
+  },
+  {
+    "name": "Indonesia",
+    "currency": "IDR",
+    "flag": "🇮🇩"
+  },
+  {
+    "name": "Isle of Man",
+    "currency": null,
+    "flag": "🇮🇲"
+  },
+  {
+    "name": "India",
+    "currency": "INR",
+    "flag": "🇮🇳"
+  },
+  {
+    "name": "British Indian Ocean Territory",
+    "currency": null,
+    "flag": "🇮🇴"
+  },
+  {
+    "name": "Ireland",
+    "currency": null,
+    "flag": "🇮🇪"
+  },
+  {
+    "name": "Iran, Islamic Republic of",
+    "currency": "IRR",
+    "flag": "🇮🇷"
+  },
+  {
+    "name": "Iraq",
+    "currency": "IQD",
+    "flag": "🇮🇶"
+  },
+  {
+    "name": "Iceland",
+    "currency": "ISK",
+    "flag": "🇮🇸"
+  },
+  {
+    "name": "Israel",
+    "currency": "ILS",
+    "flag": "🇮🇱"
+  },
+  {
+    "name": "Italy",
+    "currency": null,
+    "flag": "🇮🇹"
+  },
+  {
+    "name": "Jamaica",
+    "currency": "JMD",
+    "flag": "🇯🇲"
+  },
+  {
+    "name": "Jersey",
+    "currency": null,
+    "flag": "🇯🇪"
+  },
+  {
+    "name": "Jordan",
+    "currency": "JOD",
+    "flag": "🇯🇴"
+  },
+  {
+    "name": "Japan",
+    "currency": "JPY",
+    "flag": "🇯🇵"
+  },
+  {
+    "name": "Kazakhstan",
+    "currency": "KZT",
+    "flag": "🇰🇿"
+  },
+  {
+    "name": "Kenya",
+    "currency": "KES",
+    "flag": "🇰🇪"
+  },
+  {
+    "name": "Kyrgyzstan",
+    "currency": "KGS",
+    "flag": "🇰🇬"
+  },
+  {
+    "name": "Cambodia",
+    "currency": "KHR",
+    "flag": "🇰🇭"
+  },
+  {
+    "name": "Kiribati",
+    "currency": null,
+    "flag": "🇰🇮"
+  },
+  {
+    "name": "Saint Kitts and Nevis",
+    "currency": null,
+    "flag": "🇰🇳"
+  },
+  {
+    "name": "Korea, Republic of",
+    "currency": "KRW",
+    "flag": "🇰🇷"
+  },
+  {
+    "name": "Kuwait",
+    "currency": "KWD",
+    "flag": "🇰🇼"
+  },
+  {
+    "name": "Lao People's Democratic Republic",
+    "currency": "LAK",
+    "flag": "🇱🇦"
+  },
+  {
+    "name": "Lebanon",
+    "currency": "LBP",
+    "flag": "🇱🇧"
+  },
+  {
+    "name": "Liberia",
+    "currency": "LRD",
+    "flag": "🇱🇷"
+  },
+  {
+    "name": "Libya",
+    "currency": "LYD",
+    "flag": "🇱🇾"
+  },
+  {
+    "name": "Saint Lucia",
+    "currency": null,
+    "flag": "🇱🇨"
+  },
+  {
+    "name": "Liechtenstein",
+    "currency": null,
+    "flag": "🇱🇮"
+  },
+  {
+    "name": "Sri Lanka",
+    "currency": "LKR",
+    "flag": "🇱🇰"
+  },
+  {
+    "name": "Lesotho",
+    "currency": "LSL",
+    "flag": "🇱🇸"
+  },
+  {
+    "name": "Lithuania",
+    "currency": null,
+    "flag": "🇱🇹"
+  },
+  {
+    "name": "Luxembourg",
+    "currency": null,
+    "flag": "🇱🇺"
+  },
+  {
+    "name": "Latvia",
+    "currency": null,
+    "flag": "🇱🇻"
+  },
+  {
+    "name": "Macao",
+    "currency": "MOP",
+    "flag": "🇲🇴"
+  },
+  {
+    "name": "Saint Martin (French part)",
+    "currency": null,
+    "flag": "🇲🇫"
+  },
+  {
+    "name": "Morocco",
+    "currency": "MAD",
+    "flag": "🇲🇦"
+  },
+  {
+    "name": "Monaco",
+    "currency": null,
+    "flag": "🇲🇨"
+  },
+  {
+    "name": "Moldova, Republic of",
+    "currency": "MDL",
+    "flag": "🇲🇩"
+  },
+  {
+    "name": "Madagascar",
+    "currency": null,
+    "flag": "🇲🇬"
+  },
+  {
+    "name": "Maldives",
+    "currency": "MVR",
+    "flag": "🇲🇻"
+  },
+  {
+    "name": "Mexico",
+    "currency": "MXN",
+    "flag": "🇲🇽"
+  },
+  {
+    "name": "Marshall Islands",
+    "currency": null,
+    "flag": "🇲🇭"
+  },
+  {
+    "name": "North Macedonia",
+    "currency": "MKD",
+    "flag": "🇲🇰"
+  },
+  {
+    "name": "Mali",
+    "currency": null,
+    "flag": "🇲🇱"
+  },
+  {
+    "name": "Malta",
+    "currency": null,
+    "flag": "🇲🇹"
+  },
+  {
+    "name": "Myanmar",
+    "currency": "MMK",
+    "flag": "🇲🇲"
+  },
+  {
+    "name": "Montenegro",
+    "currency": null,
+    "flag": "🇲🇪"
+  },
+  {
+    "name": "Mongolia",
+    "currency": "MNT",
+    "flag": "🇲🇳"
+  },
+  {
+    "name": "Northern Mariana Islands",
+    "currency": null,
+    "flag": "🇲🇵"
+  },
+  {
+    "name": "Mozambique",
+    "currency": null,
+    "flag": "🇲🇿"
+  },
+  {
+    "name": "Mauritania",
+    "currency": "MRO",
+    "flag": "🇲🇷"
+  },
+  {
+    "name": "Montserrat",
+    "currency": null,
+    "flag": "🇲🇸"
+  },
+  {
+    "name": "Martinique",
+    "currency": null,
+    "flag": "🇲🇶"
+  },
+  {
+    "name": "Mauritius",
+    "currency": "MUR",
+    "flag": "🇲🇺"
+  },
+  {
+    "name": "Malawi",
+    "currency": "MWK",
+    "flag": "🇲🇼"
+  },
+  {
+    "name": "Malaysia",
+    "currency": "MYR",
+    "flag": "🇲🇾"
+  },
+  {
+    "name": "Mayotte",
+    "currency": null,
+    "flag": "🇾🇹"
+  },
+  {
+    "name": "Namibia",
+    "currency": "NAD",
+    "flag": "🇳🇦"
+  },
+  {
+    "name": "New Caledonia",
+    "currency": null,
+    "flag": "🇳🇨"
+  },
+  {
+    "name": "Niger",
+    "currency": null,
+    "flag": "🇳🇪"
+  },
+  {
+    "name": "Norfolk Island",
+    "currency": null,
+    "flag": "🇳🇫"
+  },
+  {
+    "name": "Nigeria",
+    "currency": "NGN",
+    "flag": "🇳🇬"
+  },
+  {
+    "name": "Nicaragua",
+    "currency": "NIO",
+    "flag": "🇳🇮"
+  },
+  {
+    "name": "Niue",
+    "currency": null,
+    "flag": "🇳🇺"
+  },
+  {
+    "name": "Netherlands",
+    "currency": null,
+    "flag": "🇳🇱"
+  },
+  {
+    "name": "Norway",
+    "currency": "NOK",
+    "flag": "🇳🇴"
+  },
+  {
+    "name": "Nepal",
+    "currency": "NPR",
+    "flag": "🇳🇵"
+  },
+  {
+    "name": "Nauru",
+    "currency": null,
+    "flag": "🇳🇷"
+  },
+  {
+    "name": "New Zealand",
+    "currency": "NZD",
+    "flag": "🇳🇿"
+  },
+  {
+    "name": "Oman",
+    "currency": "OMR",
+    "flag": "🇴🇲"
+  },
+  {
+    "name": "Pakistan",
+    "currency": "PKR",
+    "flag": "🇵🇰"
+  },
+  {
+    "name": "Panama",
+    "currency": null,
+    "flag": "🇵🇦"
+  },
+  {
+    "name": "Pitcairn",
+    "currency": null,
+    "flag": "🇵🇳"
+  },
+  {
+    "name": "Peru",
+    "currency": "PEN",
+    "flag": "🇵🇪"
+  },
+  {
+    "name": "Philippines",
+    "currency": "PHP",
+    "flag": "🇵🇭"
+  },
+  {
+    "name": "Palau",
+    "currency": null,
+    "flag": "🇵🇼"
+  },
+  {
+    "name": "Papua New Guinea",
+    "currency": "PGK",
+    "flag": "🇵🇬"
+  },
+  {
+    "name": "Poland",
+    "currency": null,
+    "flag": "🇵🇱"
+  },
+  {
+    "name": "Puerto Rico",
+    "currency": null,
+    "flag": "🇵🇷"
+  },
+  {
+    "name": "Korea, Democratic People's Republic of",
+    "currency": "KPW",
+    "flag": "🇰🇵"
+  },
+  {
+    "name": "Portugal",
+    "currency": null,
+    "flag": "🇵🇹"
+  },
+  {
+    "name": "Paraguay",
+    "currency": "PYG",
+    "flag": "🇵🇾"
+  },
+  {
+    "name": "Palestine, State of",
+    "currency": null,
+    "flag": "🇵🇸"
+  },
+  {
+    "name": "French Polynesia",
+    "currency": null,
+    "flag": "🇵🇫"
+  },
+  {
+    "name": "Qatar",
+    "currency": "QAR",
+    "flag": "🇶🇦"
+  },
+  {
+    "name": "Réunion",
+    "currency": null,
+    "flag": "🇷🇪"
+  },
+  {
+    "name": "Romania",
+    "currency": null,
+    "flag": "🇷🇴"
+  },
+  {
+    "name": "Russian Federation",
+    "currency": "RUB",
+    "flag": "🇷🇺"
+  },
+  {
+    "name": "Rwanda",
+    "currency": "RWF",
+    "flag": "🇷🇼"
+  },
+  {
+    "name": "Saudi Arabia",
+    "currency": "SAR",
+    "flag": "🇸🇦"
+  },
+  {
+    "name": "Sudan",
+    "currency": null,
+    "flag": "🇸🇩"
+  },
+  {
+    "name": "Senegal",
+    "currency": null,
+    "flag": "🇸🇳"
+  },
+  {
+    "name": "Singapore",
+    "currency": "SGD",
+    "flag": "🇸🇬"
+  },
+  {
+    "name": "South Georgia and the South Sandwich Islands",
+    "currency": null,
+    "flag": "🇬🇸"
+  },
+  {
+    "name": "Saint Helena, Ascension and Tristan da Cunha",
+    "currency": "SHP",
+    "flag": "🇸🇭"
+  },
+  {
+    "name": "Svalbard and Jan Mayen",
+    "currency": null,
+    "flag": "🇸🇯"
+  },
+  {
+    "name": "Solomon Islands",
+    "currency": "SBD",
+    "flag": "🇸🇧"
+  },
+  {
+    "name": "Sierra Leone",
+    "currency": "SLL",
+    "flag": "🇸🇱"
+  },
+  {
+    "name": "El Salvador",
+    "currency": "SVC",
+    "flag": "🇸🇻"
+  },
+  {
+    "name": "San Marino",
+    "currency": null,
+    "flag": "🇸🇲"
+  },
+  {
+    "name": "Somalia",
+    "currency": "SOS",
+    "flag": "🇸🇴"
+  },
+  {
+    "name": "Saint Pierre and Miquelon",
+    "currency": null,
+    "flag": "🇵🇲"
+  },
+  {
+    "name": "Serbia",
+    "currency": null,
+    "flag": "🇷🇸"
+  },
+  {
+    "name": "South Sudan",
+    "currency": "SSP",
+    "flag": "🇸🇸"
+  },
+  {
+    "name": "Sao Tome and Principe",
+    "currency": "STD",
+    "flag": "🇸🇹"
+  },
+  {
+    "name": "Suriname",
+    "currency": null,
+    "flag": "🇸🇷"
+  },
+  {
+    "name": "Slovakia",
+    "currency": null,
+    "flag": "🇸🇰"
+  },
+  {
+    "name": "Slovenia",
+    "currency": null,
+    "flag": "🇸🇮"
+  },
+  {
+    "name": "Sweden",
+    "currency": "SEK",
+    "flag": "🇸🇪"
+  },
+  {
+    "name": "Eswatini",
+    "currency": "SZL",
+    "flag": "🇸🇿"
+  },
+  {
+    "name": "Sint Maarten (Dutch part)",
+    "currency": null,
+    "flag": "🇸🇽"
+  },
+  {
+    "name": "Seychelles",
+    "currency": "SCR",
+    "flag": "🇸🇨"
+  },
+  {
+    "name": "Syrian Arab Republic",
+    "currency": "SYP",
+    "flag": "🇸🇾"
+  },
+  {
+    "name": "Turks and Caicos Islands",
+    "currency": null,
+    "flag": "🇹🇨"
+  },
+  {
+    "name": "Chad",
+    "currency": null,
+    "flag": "🇹🇩"
+  },
+  {
+    "name": "Togo",
+    "currency": null,
+    "flag": "🇹🇬"
+  },
+  {
+    "name": "Thailand",
+    "currency": "THB",
+    "flag": "🇹🇭"
+  },
+  {
+    "name": "Tajikistan",
+    "currency": null,
+    "flag": "🇹🇯"
+  },
+  {
+    "name": "Tokelau",
+    "currency": null,
+    "flag": "🇹🇰"
+  },
+  {
+    "name": "Turkmenistan",
+    "currency": null,
+    "flag": "🇹🇲"
+  },
+  {
+    "name": "Timor-Leste",
+    "currency": null,
+    "flag": "🇹🇱"
+  },
+  {
+    "name": "Tonga",
+    "currency": "TOP",
+    "flag": "🇹🇴"
+  },
+  {
+    "name": "Trinidad and Tobago",
+    "currency": "TTD",
+    "flag": "🇹🇹"
+  },
+  {
+    "name": "Tunisia",
+    "currency": "TND",
+    "flag": "🇹🇳"
+  },
+  {
+    "name": "Turkey",
+    "currency": null,
+    "flag": "🇹🇷"
+  },
+  {
+    "name": "Tuvalu",
+    "currency": null,
+    "flag": "🇹🇻"
+  },
+  {
+    "name": "Taiwan, Province of China",
+    "currency": null,
+    "flag": "🇹🇼"
+  },
+  {
+    "name": "Tanzania, United Republic of",
+    "currency": "TZS",
+    "flag": "🇹🇿"
+  },
+  {
+    "name": "Uganda",
+    "currency": "UGX",
+    "flag": "🇺🇬"
+  },
+  {
+    "name": "Ukraine",
+    "currency": null,
+    "flag": "🇺🇦"
+  },
+  {
+    "name": "United States Minor Outlying Islands",
+    "currency": null,
+    "flag": "🇺🇲"
+  },
+  {
+    "name": "Uruguay",
+    "currency": "UYU",
+    "flag": "🇺🇾"
+  },
+  {
+    "name": "United States",
+    "currency": "USD",
+    "flag": "🇺🇸"
+  },
+  {
+    "name": "Uzbekistan",
+    "currency": "UZS",
+    "flag": "🇺🇿"
+  },
+  {
+    "name": "Holy See (Vatican City State)",
+    "currency": null,
+    "flag": "🇻🇦"
+  },
+  {
+    "name": "Saint Vincent and the Grenadines",
+    "currency": null,
+    "flag": "🇻🇨"
+  },
+  {
+    "name": "Venezuela, Bolivarian Republic of",
+    "currency": null,
+    "flag": "🇻🇪"
+  },
+  {
+    "name": "Virgin Islands, British",
+    "currency": null,
+    "flag": "🇻🇬"
+  },
+  {
+    "name": "Virgin Islands, U.S.",
+    "currency": null,
+    "flag": "🇻🇮"
+  },
+  {
+    "name": "Viet Nam",
+    "currency": "VND",
+    "flag": "🇻🇳"
+  },
+  {
+    "name": "Vanuatu",
+    "currency": "VUV",
+    "flag": "🇻🇺"
+  },
+  {
+    "name": "Wallis and Futuna",
+    "currency": null,
+    "flag": "🇼🇫"
+  },
+  {
+    "name": "Samoa",
+    "currency": "WST",
+    "flag": "🇼🇸"
+  },
+  {
+    "name": "Yemen",
+    "currency": null,
+    "flag": "🇾🇪"
+  },
+  {
+    "name": "South Africa",
+    "currency": "ZAR",
+    "flag": "🇿🇦"
+  },
+  {
+    "name": "Zambia",
+    "currency": null,
+    "flag": "🇿🇲"
+  },
+  {
+    "name": "Zimbabwe",
+    "currency": null,
+    "flag": "🇿🇼"
+  }
+]

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Task Submitted</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        color: #7cffcb;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333333;
+      }
+      .email-header {
+        background: linear-gradient(to right, #228b22, #000000);
+        padding: 20px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-body {
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888888;
+      }
+      .highlight {
+        color: #7cffcb;
+        font-weight: bold;
+      }
+      .details-table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+      }
+      .details-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid #333;
+      }
+      .details-table td:first-child {
+        color: #bbbbbb;
+        width: 40%;
+      }
+      .details-table td:last-child {
+        color: #ffffff;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <div class="email-header">
+        <h1>Task Submitted</h1>
+      </div>
+      <div class="email-body">
+        <p>Hello <span class="highlight"><%= recipientName %></span>,</p>
+        <p>
+          A task has been submitted by <span class="highlight"><%= submittedBy.name %></span> as part of the project
+          <span class="highlight"><%= project.name %></span>. Here are the task details:
+        </p>
+
+        <table class="details-table">
+          <tr>
+            <td>Task Title:</td>
+            <td><%= task.title %></td>
+          </tr>
+          <tr>
+            <td>Project:</td>
+            <td><%= project.name %></td>
+          </tr>
+          <tr>
+            <td>Status:</td>
+            <td><%= task.status %></td>
+          </tr>
+          <tr>
+            <td>Submitted By:</td>
+            <td><%= submittedBy.name %></td>
+          </tr>
+          <tr>
+            <td>Submission Time:</td>
+            <td><%= task.submissionDate %></td>
+          </tr>
+          <% if (task.remarks) { %>
+          <tr>
+            <td>Remarks:</td>
+            <td><%= task.remarks %></td>
+          </tr>
+          <% } %>
+        </table>
+
+        <p>
+          You can review the submission and provide your feedback or mark it as reviewed in the system.
+        </p>
+
+        <p>
+          Regards,<br />
+          – <span class="highlight"><%= companyName %></span>
+        </p>
+
+        <p>
+          <strong>Company Address:</strong><br />
+          <%= companyAddress %>
+        </p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@<%= companyDomain %>">support@<%= companyDomain %></a>
+        </p>
+        <p>© <%= new Date().getFullYear() %> <%= companyName %>. All rights reserved.</p>
+      </div>
+    </div>
+  </body>
+</html>

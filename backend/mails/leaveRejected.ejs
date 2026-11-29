@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Leave Rejected</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        color: #ff4d4d;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333333;
+      }
+      .email-header {
+        background: linear-gradient(to right, #8b0000, #000000);
+        padding: 20px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-body {
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888888;
+      }
+      .highlight {
+        color: #ff4d4d;
+        font-weight: bold;
+      }
+      .details-table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+      }
+      .details-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid #333;
+      }
+      .details-table td:first-child {
+        color: #bbbbbb;
+        width: 40%;
+      }
+      .details-table td:last-child {
+        color: #ffffff;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <div class="email-header">
+        <h1>Leave Rejected</h1>
+      </div>
+      <div class="email-body">
+        <p>Dear <span class="highlight"><%= employee.name %></span>,</p>
+        <p>
+          Your leave request has been <span class="highlight">rejected</span> by
+          <strong><%= rejectedBy %></strong>. Please review the details below.
+        </p>
+
+        <table class="details-table">
+          <tr>
+            <td>Leave Type:</td>
+            <td><%= leave.type %></td>
+          </tr>
+          <tr>
+            <td>Start Date:</td>
+            <td><%= leave.startDate %></td>
+          </tr>
+          <tr>
+            <td>End Date:</td>
+            <td><%= leave.endDate %></td>
+          </tr>
+          <tr>
+            <td>Total Days:</td>
+            <td><%= leave.days %></td>
+          </tr>
+          <% if (leave.reason) { %>
+          <tr>
+            <td>Reason:</td>
+            <td><%= leave.reason %></td>
+          </tr>
+          <% } %>
+          <% if (rejectionReason) { %>
+          <tr>
+            <td>Rejection Reason:</td>
+            <td><%= rejectionReason %></td>
+          </tr>
+          <% } %>
+        </table>
+
+        <p>
+          We understand this may be disappointing. If you have concerns, feel free to reach out to your manager or HR.
+        </p>
+
+        <p>
+          Regards,<br />
+          – <span class="highlight"><%= companyName %></span>
+        </p>
+
+        <p>
+          <strong>Company Address:</strong><br />
+          <%= companyAddress %>
+        </p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@<%= companyDomain %>">support@<%= companyDomain %></a>
+        </p>
+        <p>© <%= new Date().getFullYear() %> <%= companyName %>. All rights reserved.</p>
+      </div>
+    </div>
+  </body>
+</html>

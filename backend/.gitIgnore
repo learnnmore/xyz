@@ -1,0 +1,33 @@
+# Node modules 
+node_modules/
+
+# Environment variables 
+.env
+
+# Logs 
+logs/
+*.log
+
+# Compiled files & cache
+dist/
+build/
+*.cache
+*.lock
+
+# Debug & System files
+.DS_Store
+Thumbs.db
+
+# IDE specific 
+.vscode/
+.idea/
+*.iml
+
+# npm & yarn lock files 
+package-lock.json
+yarn.lock
+
+uploads/
+
+# Docker 
+docker-compose.yml

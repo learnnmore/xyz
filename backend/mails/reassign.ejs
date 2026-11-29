@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Task Updated Notification</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 15px;
+        text-align: center;
+        color: #f76c6c;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        border: 1px solid #333;
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888888;
+      }
+      .highlight {
+        color: #f76c6c;
+        font-weight: bold;
+      }
+      .details-table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+      }
+      .details-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid #333;
+      }
+      .details-table td:first-child {
+        color: #bbbbbb;
+        width: 40%;
+      }
+      .details-table td:last-child {
+        color: #ffffff;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <h1>Task Updated</h1>
+      <p>Dear <span class="highlight"><%= assignee.name %></span>,</p>
+
+      <p>The following task has been <%= updateType %> and assigned to you:</p>
+
+      <table class="details-table">
+        <tr>
+          <td><strong>Task Title:</strong></td>
+          <td><%= task.title %></td>
+        </tr>
+        <tr>
+          <td><strong>Status:</strong></td>
+          <td><%= task.status %></td>
+        </tr>
+        <tr>
+          <td><strong>Priority:</strong></td>
+          <td><%= task.priority %></td>
+        </tr>
+        <tr>
+          <td><strong>Due Date:</strong></td>
+          <td><%= task.dueDate %></td>
+        </tr>
+      </table>
+
+      <% if (previousAssignee && previousAssignee._id !== assignee._id) { %>
+        <p>This task was reassigned from <span class="highlight"><%= previousAssignee.name %></span> to you.</p>
+      <% } %>
+
+      <p>
+        Please review the task details and proceed accordingly.<br />
+        For any queries, contact your manager or the support team.
+      </p>
+
+      <p>Thank you,<br />– <span class="highlight"><%= companyName %></span></p>
+    </div>
+
+    <div class="email-footer">
+      <p>
+        Need help? Contact us at
+        <a href="mailto:support@<%= companyDomain %>">support@<%= companyDomain %></a>
+      </p>
+      <p>© <%= new Date().getFullYear() %> <%= companyName %>. All rights reserved.</p>
+    </div>
+  </body>
+</html>

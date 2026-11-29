@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Project Assigned</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        color: #4f9cf9;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333333;
+      }
+      .email-header {
+        background: linear-gradient(to right, #004466, #000000);
+        padding: 20px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-body {
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888888;
+      }
+      .highlight {
+        color: #4f9cf9;
+        font-weight: bold;
+      }
+      .details-table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+      }
+      .details-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid #333;
+      }
+      .details-table td:first-child {
+        color: #bbbbbb;
+        width: 40%;
+      }
+      .details-table td:last-child {
+        color: #ffffff;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <div class="email-header">
+        <h1>You've Been Assigned a New Project</h1>
+      </div>
+      <div class="email-body">
+        <p>Dear <span class="highlight"><%= user.name %></span>,</p>
+        <p>
+          You have been assigned a new project. Please find the project details below:
+        </p>
+
+        <table class="details-table">
+          <tr>
+            <td>Project Name:</td>
+            <td><%= project.name %></td>
+          </tr>
+          <tr>
+            <td>Assigned Role:</td>
+            <td><%= user.role %></td>
+          </tr>
+          <tr>
+            <td>Start Date:</td>
+            <td><%= project.startDate %></td>
+          </tr>
+          <tr>
+            <td>End Date:</td>
+            <td><%= project.endDate %></td>
+          </tr>
+          <tr>
+            <td>Manager:</td>
+            <td><%= project.manager.name %></td>
+          </tr>
+          <tr>
+            <td>Description:</td>
+            <td><%= project.description %></td>
+          </tr>
+        </table>
+
+        <p>
+          Please check your dashboard for more information and start your work as per the project plan.
+        </p>
+
+        <p>
+          For any clarification, feel free to reach out to your manager or contact our support team.
+        </p>
+
+        <p>
+          Best regards,<br />
+          – <span class="highlight"><%= companyName %></span>
+        </p>
+
+        <p>
+          <strong>Company Address:</strong><br />
+          <%= companyAddress %>
+        </p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@<%= companyDomain %>">support@<%= companyDomain %></a>
+        </p>
+        <p>© <%= new Date().getFullYear() %> <%= companyName %>. All rights reserved.</p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complete Your Onboarding</title>
+    <style type="text/css">
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b; /* dark background */
+        color: #e0e0e0; /* light text */
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        color: #4f9cf9;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333333;
+      }
+      .email-header {
+        background: linear-gradient(to right, #256bb2, #000000);
+        padding: 20px;
+        color: #ffffff;
+        text-align: center;
+      }
+      .email-body {
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888888;
+      }
+      .highlight {
+        color: #4f9cf9;
+        font-weight: bold;
+      }
+      .button {
+        display: inline-block;
+        background-color: #4f9cf9;
+        color: #ffffff !important;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        padding: 12px 24px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border: 1px solid #333333;
+      }
+      .button:hover {
+        background-color: #3a85e9;
+      }
+      .employee-id {
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #1e1e1e;
+        padding: 10px;
+        border-radius: 8px;
+        margin: 20px 0;
+        color: #4f9cf9;
+        border: 1px solid #333333;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <div class="email-header">
+        <h1>Complete Your Onboarding </h1>
+      </div>
+      <div class="email-body">
+        <p>Hello <span class="highlight"><%= name %></span>,</p>
+        <p>
+          Welcome to our team! We're excited to have you on board. To complete
+          your onboarding, please click the button below:
+        </p>
+        <p style="text-align: center;">
+          <a href="<%= loginLink %>" class="button">Complete Onboarding</a>
+        </p>
+        <p>Your employee ID is:</p>
+        <div class="employee-id"><%= employeeId %></div>
+        <p>
+          This link will expire once your onboarding is completed, so please
+          make sure to complete it at your earliest convenience.
+        </p>
+        <p>
+          If you have any questions or need assistance, feel free to contact our
+          HR team.
+        </p>
+      </div>
+      <div class="email-footer">
+        <p>
+          Need help? Contact us at
+          <a href="mailto:support@codexuslabs.com">support@codexuslabs.com</a>
+        </p>
+        <p>© 2025 BGT-People. All rights reserved.</p>
+      </div>
+    </div>
+  </body>
+</html>

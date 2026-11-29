@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Salary Slip - CodexusLabs</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+        color: #000;
+      }
+      .container {
+        width: 800px;
+        margin: auto;
+        border: 1px solid #ccc;
+        padding: 30px;
+      }
+      .header {
+        text-align: center;
+        border-bottom: 2px solid #333;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+      }
+      .header img {
+        width: 100px;
+        margin-bottom: 10px;
+      }
+      h2 {
+        margin: 0;
+        color: #2b2d42;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 30px;
+      }
+      td,
+      th {
+        padding: 8px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+      }
+      .section-title {
+        margin: 20px 0 10px;
+        font-weight: bold;
+        font-size: 16px;
+        border-bottom: 1px solid #ccc;
+      }
+      .net-pay {
+        font-size: 16px;
+        font-weight: bold;
+        text-align: right;
+        padding-right: 40px;
+      }
+      .footer {
+        text-align: center;
+        font-size: 12px;
+        color: #555;
+        margin-top: 30px;
+      }
+
+      @media print {
+        body {
+          margin: 0;
+        }
+        .container {
+          border: none;
+          box-shadow: none;
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <img
+          src="https://codexuslabs.com/img/logonew.png"
+          alt="CodexusLabs Logo"
+        />
+        <h2>CodexusLabs</h2>
+      </div>
+
+      <div class="section-title">Employee Details</div>
+      <table>
+        <tr>
+          <td><strong>Name:</strong> <%= employeeName %></td>
+          <td><strong>Employee ID:</strong> <%= employeeId %></td>
+        </tr>
+        <tr>
+          <td><strong>Country:</strong> <%= country %></td>
+          <td></td>
+        </tr>
+      </table>
+
+      <div class="section-title">Earnings & Deductions</div>
+      <table>
+        <tr>
+          <th>Earnings</th>
+          <th>Amount (₹)</th>
+          <th>Deductions</th>
+          <th>Amount (₹)</th>
+        </tr>
+
+        <% const maxRows = Math.max(earnings.length, deductions.length); %> <%
+        for(let i = 0; i < maxRows; i++) { %>
+        <tr>
+          <td><%= earnings[i]?.name || '' %></td>
+          <td><%= Number(earnings[i]?.amount || 0).toLocaleString() %></td>
+          <td><%= deductions[i]?.name || '' %></td>
+          <td><%= Number(deductions[i]?.amount || 0).toLocaleString() %></td>
+        </tr>
+        <% } %>
+      </table>
+
+      <p class="net-pay">
+        Net Salary: ₹<%= Number(finalSalary).toLocaleString() %>
+      </p>
+
+      <div class="footer">
+        This is a system-generated document and does not require a signature.<br />
+        © <%= new Date().getFullYear() %> CodexusLabs – www.codexuslabs.com
+      </div>
+    </div>
+  </body>
+</html>

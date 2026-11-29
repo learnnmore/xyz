@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Celebration Wishes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        min-width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        background-color: #0b0b0b;
+        color: #e0e0e0;
+      }
+      a {
+        color: #4f9cf9;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 10px;
+        text-align: center;
+        color: #f76c6c;
+      }
+      h2 {
+        font-size: 22px;
+        color: #4f9cf9;
+        margin: 10px 0 20px;
+        text-align: center;
+      }
+      p {
+        margin: 0 0 20px;
+        text-align: center;
+      }
+      .email-wrapper {
+        max-width: 600px;
+        margin: 20px auto;
+        background: linear-gradient(to bottom right, #000000, #1a1a1a, #000000);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        border: 1px solid #333;
+        padding: 24px;
+      }
+      .email-footer {
+        background-color: #111;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+        color: #888;
+      }
+      .highlight {
+        color: #f76c6c;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-wrapper">
+      <h1>🎉 Happy <%= occasion %>, <span class="highlight"><%= employee.name %></span>!</h1>
+      <h2>From all of us at <%= companyName %></h2>
+      <p>
+        We are thrilled to celebrate this special day with you.<br />
+        Wishing you continued success, happiness, and great achievements.
+      </p>
+      <% if(occasion === 'Birthday') { %>
+        <p>May your year ahead be filled with joy and wonderful moments.</p>
+      <% } else if(occasion === 'Work Anniversary') { %>
+        <p>Thank you for your dedication and hard work throughout the years.</p>
+      <% } %>
+      <p>
+        Cheers to many more milestones together!<br />
+        – <span class="highlight"><%= companyName %> Team</span>
+      </p>
+    </div>
+    <div class="email-footer">
+      <p>Contact us anytime at <a href="mailto:support@<%= companyDomain %>">support@<%= companyDomain %></a></p>
+      <p>© <%= new Date().getFullYear() %> <%= companyName %>. All rights reserved.</p>
+    </div>
+  </body>
+</html>

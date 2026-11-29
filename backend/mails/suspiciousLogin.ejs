@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Suspicious Login Alert</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root {
+        --primary: #4f9cf9;
+        --background: #0e0e0e;
+        --panel: #1a1a1a;
+        --border: #2b2b2b;
+        --text: #e0e0e0;
+        --muted: #999999;
+        --danger: #ff4d4d;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--background);
+        color: var(--text);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      a {
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 30px auto;
+        background: var(--panel);
+        border-radius: 14px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 24px;
+        background: linear-gradient(135deg, #111, var(--primary));
+        color: white;
+        text-align: center;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+
+      .body {
+        padding: 24px;
+      }
+
+      .body h2 {
+        color: var(--danger);
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+
+      .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+
+      .info-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .info-table td:first-child {
+        font-weight: bold;
+        width: 140px;
+        color: var(--muted);
+      }
+
+      .highlight {
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      .footer {
+        background: #111;
+        padding: 20px;
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          margin: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Suspicious Login Attempt</h1>
+      </div>
+      <div class="body">
+        <h2>Login Details:</h2>
+        <table class="info-table">
+          <tr>
+            <td>User ID</td>
+            <td><%= user %></td>
+          </tr>
+          <tr>
+            <td>Role</td>
+            <td><%= role %></td>
+          </tr>
+          <tr>
+            <td>Time</td>
+            <td><%= time %></td>
+          </tr>
+          <tr>
+            <td>IP Address</td>
+            <td><%= ip %></td>
+          </tr>
+          <tr>
+            <td>Location</td>
+            <td><%= city %>, <%= country %></td>
+          </tr>
+          <tr>
+            <td>Browser</td>
+            <td><%= browser %></td>
+          </tr>
+          <tr>
+            <td>OS</td>
+            <td><%= os %></td>
+          </tr>
+          <tr>
+            <td>Device</td>
+            <td><%= device %></td>
+          </tr>
+        </table>
+        <p style="margin-top: 20px;">
+          If this login was not initiated by you, we recommend reviewing recent activities and updating your security settings immediately.
+        </p>
+        <p>
+          Contact our support team if you need assistance: 
+          <a href="mailto:support@codexuslabs.com">support@codexuslabs.com</a>
+        </p>
+      </div>
+      <div class="footer">
+        &copy; 2025 BGT-People. All rights reserved.
+      </div>
+    </div>
+  </body>
+</html>
