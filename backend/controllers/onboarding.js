@@ -409,21 +409,20 @@ const generateAccessAndRefreshToken = async (userId) => {
 
 export const employeeLogin = CatchAsyncError(async (req, res, next) => {
   try {
-    const { employeeId, password } = req.body;
+    const { employeeId, email, password } = req.body;
+    const loginId = employeeId || email;
 
-    if (!employeeId || !password) {
+    if (!loginId || !password) {
       return next(
-        new ErrorHandler("Please Enter Employee ID and Password", 400)
+        new ErrorHandler("Please Enter Employee ID or Email and Password", 400)
       );
     }
-    const user = await Onboarding.findOne({ "jobInfo.employeeId": employeeId });
+    const user = await Onboarding.findOne({
+      $or: [{ "jobInfo.employeeId": loginId }, { "jobInfo.email": loginId }]
+    });
 
     if (!user) {
-      return next(new ErrorHandler("Invalid Employee ID!", 400));
-    }
-
-    if (!user) {
-      return next(new ErrorHandler("Invalid Employee ID!", 400));
+      return next(new ErrorHandler("Invalid Employee ID or Email!", 400));
     }
 
     const isPasswordMatch = await user.isPasswordCorrect(password);

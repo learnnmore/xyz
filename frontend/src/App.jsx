@@ -10,6 +10,8 @@ function App() {
         <Route path="/about" element={<BGTPeople />} />
         <Route path="/features" element={<BGTPeople />} />
         <Route path="/contact" element={<BGTPeople />} />
+        <Route path="/dashboard" element={<BGTPeople initialView="dashboard" />} />
+        <Route path="/portal" element={<BGTPeople initialView="dashboard" />} />
       </Routes>
     </Router>
   );

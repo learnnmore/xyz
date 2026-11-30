@@ -90,10 +90,11 @@ const generateAccessAndRefreshToken = async (userId) => {
 };
 
 export const managerLogin = CatchAsyncError(async (req, res, next) => {
-  const { managerId, password } = req.body;
+  const { managerId, email, password } = req.body;
+  const loginId = managerId || email;
 
-  if (!managerId || !password) {
-    return next(new ErrorHandler("Manager ID and Password are required.", 400));
+  if (!loginId || !password) {
+    return next(new ErrorHandler("Manager ID or Email and Password are required.", 400));
   }
 
   const ipAddress = getClientIP(req);
@@ -103,7 +104,9 @@ export const managerLogin = CatchAsyncError(async (req, res, next) => {
   let user = null;
 
   try {
-    user = await Manager.findOne({ managerId });
+    user = await Manager.findOne({
+      $or: [{ managerId: loginId }, { email: loginId }]
+    });
 
     if (!user) {
       await logLoginAttempt({
