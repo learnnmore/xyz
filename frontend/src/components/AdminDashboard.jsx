@@ -1,13 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import { downloadPayslipPdf, downloadDocumentPdf } from "../utils/generatePayslipPdf";
+import NotificationBell from "./NotificationBell";
 import {
   STORAGE_KEYS,
   getDefaultAdminUsers,
   DEFAULT_HR_EMPLOYEES,
+  DEFAULT_ADMIN_TICKETS,
   readStoredJson,
   writeStoredJson,
   usePersistedState,
   generateNextId,
+  resolveTicketAcrossQueues,
+  useTimeGreeting,
+  useReadNotifications,
 } from "../utils/storage";
 import {
   Home,
@@ -59,6 +64,8 @@ export default function AdminDashboard({
   toastMessage,
   setToastMessage
 }) {
+  const timeGreeting = useTimeGreeting();
+  const { isRead, markAsRead, markAllRead, getUnreadCount } = useReadNotifications("bgt_read_notifs_admin");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [chartPeriod, setChartPeriod] = useState("Last 6 Months");
@@ -106,10 +113,10 @@ export default function AdminDashboard({
   });
 
   // Support escalation queue
-  const [supportTickets, setSupportTickets] = usePersistedState(STORAGE_KEYS.ADMIN_TICKETS, [
-    { id: "SYS-401", reporter: "Priya Nair (HR)", subject: "Increase Enterprise Plan Seat Limit to 600", priority: "High", status: "Open", date: "Dec 02, 2026" },
-    { id: "SYS-398", reporter: "Finance Ops", subject: "GST Invoice Copy for November Subscription", priority: "Medium", status: "Resolved", date: "Nov 30, 2026" }
-  ]);
+  const [supportTickets, setSupportTickets] = usePersistedState(
+    STORAGE_KEYS.ADMIN_TICKETS,
+    DEFAULT_ADMIN_TICKETS
+  );
 
   const searchInputRef = useRef(null);
   const activeTab = dashboardTab || "overview";
@@ -205,10 +212,32 @@ export default function AdminDashboard({
   const activePt = points[hoveredMonthIdx] || points[5];
 
   const auditLogs = [
-    { id: 1, text: "Admin login verified from Bangalore HQ", time: "2 min ago", type: "shield" },
-    { id: 2, text: "November payroll batch finalized (₹4.12 Cr)", time: "18 min ago", type: "check" },
-    { id: 3, text: "Automated MongoDB backup completed", time: "1 hour ago", type: "server" }
+    { id: 1, text: "Admin login verified from Bangalore HQ", time: "2 min ago", type: "shield", targetTab: "security" },
+    { id: 2, text: "November payroll batch finalized (₹4.12 Cr)", time: "18 min ago", type: "check", targetTab: "billing" },
+    { id: 3, text: "Automated MongoDB backup completed", time: "1 hour ago", type: "server", targetTab: "audit" }
   ];
+
+  const adminNotifications = [
+    ...supportTickets
+      .filter((t) => t.status !== "Resolved")
+      .slice(0, 3)
+      .map((t) => ({
+        id: `adm-tkt-${t.id}-${t.status}`,
+        text: `Support Ticket (${t.id}): ${t.subject} — ${t.reporter}`,
+        time: t.date,
+        targetTab: "support",
+      })),
+    ...leaveRequestsList
+      .slice(0, 3)
+      .map((l) => ({
+        id: `adm-leave-${l.id}-${l.status}`,
+        text: `Leave ${l.status}: ${l.employeeName || "Employee"} (${l.type})`,
+        time: l.submittedAt || l.dates,
+        targetTab: "attendance",
+      })),
+    ...auditLogs,
+  ];
+  const adminUnreadCount = getUnreadCount(adminNotifications);
 
   const handleApprovalAction = (id, label) => {
     setAdminApprovals(prev => prev.map(a => a.id === id ? { ...a, status: label } : a));
@@ -324,8 +353,10 @@ export default function AdminDashboard({
                   <span className="text-white">BGT</span>
                   <span className="text-[#c084fc] ml-0.5">People</span>
                 </div>
-                <span className="text-xs text-purple-200/80 font-medium block mt-0.5">
-                  Admin Control • Enterprise
+                <span className="text-xs text-purple-200/80 font-medium block mt-0.5 truncate max-w-[175px]">
+                  {currentUser?.designation && currentUser.designation !== currentUser?.role
+                    ? `${currentUser?.role || "Admin"} • ${currentUser.designation}`
+                    : `${currentUser?.role || "Admin"} Portal`}
                 </span>
               </div>
             </div>
@@ -475,7 +506,7 @@ export default function AdminDashboard({
             </button>
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#160738] tracking-tight leading-tight">
-                Good Morning, {currentUser.name}! <span className="inline-block">👋</span>
+                {timeGreeting}, {currentUser.name}! <span className="inline-block">👋</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
                 Monitor organization health, users, billing & security.
@@ -504,36 +535,21 @@ export default function AdminDashboard({
               </div>
             </form>
 
-            <button
-              onClick={() => {
+            <NotificationBell
+              title="System Alerts"
+              notifications={adminNotifications}
+              isOpen={showNotifications}
+              onToggle={() => {
                 setShowNotifications(!showNotifications);
                 setShowUserMenu(false);
               }}
-              className="relative w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-purple-100 flex items-center justify-center text-slate-700 shadow-sm transition"
-              title="System Alerts"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
-                {pendingAdminCount || 3}
-              </span>
-            </button>
-
-            {showNotifications && (
-              <div className="absolute right-12 top-12 w-72 bg-white rounded-2xl shadow-xl border border-purple-100 p-4 z-50">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-[#160738]">System Alerts</span>
-                  <button onClick={() => setShowNotifications(false)} className="text-xs text-[#7c3aed] font-semibold">Close</button>
-                </div>
-                <div className="space-y-2">
-                  {auditLogs.map(log => (
-                    <div key={log.id} className="text-xs p-2.5 rounded-xl bg-purple-50/50 border border-purple-100/60">
-                      <p className="font-semibold text-slate-800">{log.text}</p>
-                      <span className="text-[11px] text-slate-400">{log.time}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              onClose={() => setShowNotifications(false)}
+              isRead={isRead}
+              markAsRead={markAsRead}
+              markAllRead={markAllRead}
+              unreadCount={adminUnreadCount}
+              onNavigate={setDashboardTab}
+            />
 
             <button
               onClick={() => {
@@ -973,9 +989,17 @@ export default function AdminDashboard({
                     <button onClick={() => setDashboardTab("audit")} className="text-xs font-bold text-[#7c3aed] hover:underline">View All →</button>
                   </div>
 
-                  <div className="space-y-3.5 my-auto">
+                  <div className="space-y-2.5 my-auto">
                     {auditLogs.map((log) => (
-                      <div key={log.id} className="flex items-center justify-between gap-2 py-1 border-b border-slate-100/70 last:border-b-0">
+                      <button
+                        type="button"
+                        key={log.id}
+                        onClick={() => {
+                          markAsRead(log.id);
+                          setDashboardTab(log.targetTab || "audit");
+                        }}
+                        className="w-full text-left flex items-center justify-between gap-2 py-1.5 px-2 -mx-2 rounded-xl hover:bg-purple-50/70 border-b border-slate-100/70 last:border-b-0 transition cursor-pointer"
+                      >
                         <div className="flex items-center gap-3 min-w-0">
                           {log.type === "shield" && <div className="w-8 h-8 rounded-full bg-purple-100 text-[#7c3aed] flex items-center justify-center flex-shrink-0"><ShieldCheck className="w-4 h-4" /></div>}
                           {log.type === "check" && <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0"><Check className="w-4 h-4 stroke-[2.5]" /></div>}
@@ -983,7 +1007,7 @@ export default function AdminDashboard({
                           <p className="text-xs font-semibold text-slate-700 truncate">{log.text}</p>
                         </div>
                         <span className="text-[11px] text-slate-400 flex-shrink-0 whitespace-nowrap">{log.time}</span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -1072,7 +1096,7 @@ export default function AdminDashboard({
                     </div>
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">Work Email</label>
-                      <input type="email" required value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} placeholder="kavya@bgtpeople.com" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+                      <input type="email" required pattern="^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$" title="Enter a valid work email in user@company.domain format" value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} placeholder="kavya@bgtpeople.com" className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-400" />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -1262,6 +1286,7 @@ export default function AdminDashboard({
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="bg-purple-50/70 text-slate-500 border-b border-purple-100">
                     <tr>
+                      <th className="py-3 px-4 font-semibold">Employee</th>
                       <th className="py-3 px-4 font-semibold">Leave Type</th>
                       <th className="py-3 px-4 font-semibold">Dates</th>
                       <th className="py-3 px-4 font-semibold">Duration</th>
@@ -1271,8 +1296,20 @@ export default function AdminDashboard({
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {leaveRequestsList.map((l) => (
-                      <tr key={l.id}>
-                        <td className="py-3.5 px-4 font-bold text-[#160738]">{l.type}</td>
+                      <tr key={l.id} className="hover:bg-purple-50/30">
+                        <td className="py-3.5 px-4">
+                          <p className="font-bold text-[#160738]">
+                            {l.employeeName || "Employee"}{" "}
+                            {l.employeeId && <span className="font-mono text-[10px] text-slate-400">({l.employeeId})</span>}
+                          </p>
+                          <p className="text-[11px] text-slate-400">
+                            {l.department || "Engineering"}{l.submittedAt ? ` • Applied ${l.submittedAt}` : ""}
+                          </p>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <p className="font-bold text-[#160738]">{l.type}</p>
+                          {l.reason && <p className="text-[11px] text-slate-500 truncate max-w-[200px]" title={l.reason}>{l.reason}</p>}
+                        </td>
                         <td className="py-3.5 px-4 text-slate-500">{l.dates}</td>
                         <td className="py-3.5 px-4">{l.days}</td>
                         <td className="py-3.5 px-4">
@@ -1460,6 +1497,7 @@ export default function AdminDashboard({
                   <div key={t.id} className="p-4 rounded-xl bg-purple-50/40 border border-purple-100 flex items-center justify-between gap-3">
                     <div>
                       <p className="text-xs sm:text-sm font-bold text-[#160738]"><span className="font-mono text-[#7c3aed] mr-2">{t.id}</span>{t.subject}</p>
+                      {t.details && <p className="text-[11px] text-slate-600 mt-1">{t.details}</p>}
                       <p className="text-[11px] text-slate-400 mt-0.5">{t.reporter} • {t.date}</p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1468,6 +1506,7 @@ export default function AdminDashboard({
                         <button
                           onClick={() => {
                             setSupportTickets(prev => prev.map(x => x.id === t.id ? { ...x, status: "Resolved" } : x));
+                            resolveTicketAcrossQueues(t.id);
                             setToastMessage(`${t.id} marked Resolved`);
                             setTimeout(() => setToastMessage(""), 3000);
                           }}
@@ -1502,7 +1541,7 @@ export default function AdminDashboard({
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-[#17083b] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-top duration-300">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#17083b] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-bottom duration-300">
           <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-xs shadow">✓</div>
           <div className="text-xs font-semibold">{toastMessage}</div>
         </div>
