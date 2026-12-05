@@ -1,4 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import EmployeeDashboard from "../components/EmployeeDashboard";
+import HRDashboard from "../components/HRDashboard";
+import AdminDashboard from "../components/AdminDashboard";
+import { downloadPayslipPdf } from "../utils/generatePayslipPdf";
+import { STORAGE_KEYS, readStoredJson } from "../utils/storage";
 import {
   Sun,
   Moon,
@@ -40,7 +46,34 @@ import {
   X as CloseIcon
 } from "lucide-react";
 
+const STORAGE_USER_KEY = "bgt_current_user";
+
+const ROLE_BASE_PATHS = {
+  Employee: "employee",
+  HR: "hr",
+  Admin: "admin",
+};
+
+const ROLE_TABS = {
+  Employee: ["overview", "attendance", "leaves", "payroll", "performance", "profile", "documents", "helpdesk", "reports"],
+  HR: ["overview", "employees", "recruitment", "departments", "org", "attendance", "leaves", "payroll", "reports", "performance", "settings", "help"],
+  Admin: ["overview", "users", "company", "departments", "attendance", "billing", "audit", "security", "support", "settings"],
+};
+
+const getRoleBasePath = (role) => ROLE_BASE_PATHS[role] || "employee";
+
+const tabToSlug = (tab) => (!tab || tab === "overview" ? "dashboard" : tab);
+
+const slugToTab = (role, slug) => {
+  if (!slug || slug === "dashboard" || slug === "overview") return "overview";
+  const allowed = ROLE_TABS[role] || [];
+  return allowed.includes(slug) ? slug : "overview";
+};
+
 export default function BGTPeople({ initialView = "website" }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState("Home");
   const [loginModal, setLoginModal] = useState({ open: false, role: "Employee", notice: "" });
@@ -52,20 +85,58 @@ export default function BGTPeople({ initialView = "website" }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchEmployeeQuery, setSearchEmployeeQuery] = useState("");
 
-  // Authentication state
-  const [currentUser, setCurrentUser] = useState(null); // null = unauthenticated
+  // Authentication state (persisted in localStorage so deep-link URLs keep the active session)
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_USER_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [pendingFeature, setPendingFeature] = useState(null);
+  const [pendingRoute, setPendingRoute] = useState(null);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginFeedback, setLoginFeedback] = useState("");
   const [toastMessage, setToastMessage] = useState("");
 
-  const openLogin = (role = "Employee", notice = "") => {
+  const navigateToTab = (tab, targetRole = currentUser?.role) => {
+    const resolvedTab = tab || "overview";
+    setDashboardTab(resolvedTab);
+    if (targetRole) {
+      const targetPath = `/${getRoleBasePath(targetRole)}/${tabToSlug(resolvedTab)}`;
+      if (location.pathname.toLowerCase() !== targetPath) {
+        navigate(targetPath);
+      }
+    }
+  };
+
+  const handleSetViewMode = (mode, targetTab = dashboardTab) => {
+    setViewMode(mode);
+    if (mode === "website") {
+      if (location.pathname !== "/") {
+        navigate("/");
+      }
+      return;
+    }
+    if (mode === "dashboard" && currentUser) {
+      navigateToTab(targetTab, currentUser.role);
+    }
+  };
+
+  const openLogin = (role = "Employee", notice = "", updateUrl = true) => {
     setLoginModal({ open: true, role, notice });
     setLoginEmail("");
     setLoginPassword("");
     setLoginFeedback("");
+    if (updateUrl) {
+      const loginPath = `/login/${getRoleBasePath(role)}`;
+      if (location.pathname.toLowerCase() !== loginPath) {
+        navigate(loginPath);
+      }
+    }
   };
 
   // Feature modals state
@@ -139,24 +210,40 @@ export default function BGTPeople({ initialView = "website" }) {
   };
 
   const handleFeatureAccess = (featureId, title, requiredRole = "Employee") => {
+    const resolveTargetTab = (role) => (
+      featureId === "attendance" ? "attendance"
+        : featureId === "payroll" ? (role === "Admin" ? "billing" : "payroll")
+        : featureId === "leave" ? (role === "Admin" ? "attendance" : "leaves")
+        : featureId === "onboarding" ? (role === "HR" ? "recruitment" : (role === "Admin" ? "users" : "documents"))
+        : "overview"
+    );
+
     if (!currentUser) {
+      const targetTab = resolveTargetTab(requiredRole);
       setPendingFeature(featureId);
+      setPendingRoute({
+        role: requiredRole,
+        tab: targetTab,
+        path: `/${getRoleBasePath(requiredRole)}/${tabToSlug(targetTab)}`,
+      });
       openLogin(requiredRole, `Authentication Required: Please sign in to access ${title}.`);
       return;
     }
 
     if (requiredRole === "HR" && currentUser.role !== "HR") {
+      const targetTab = resolveTargetTab("HR");
       setPendingFeature(featureId);
+      setPendingRoute({
+        role: "HR",
+        tab: targetTab,
+        path: `/hr/${tabToSlug(targetTab)}`,
+      });
       openLogin("HR", `${title} requires HR administrator access. Please sign in with an HR account.`);
       return;
     }
 
-    const targetTab = featureId === "attendance" ? "attendance"
-      : featureId === "payroll" ? "payroll"
-      : featureId === "leave" ? "leaves"
-      : featureId === "onboarding" ? "team"
-      : "overview";
-    setDashboardTab(targetTab);
+    const targetTab = resolveTargetTab(currentUser.role);
+    navigateToTab(targetTab, currentUser.role);
     setViewMode("dashboard");
   };
 
@@ -176,10 +263,36 @@ export default function BGTPeople({ initialView = "website" }) {
       "emp003": { name: "Rahul Verma", role: "Employee", id: "EMP003", dept: "Quality Assurance", designation: "QA Engineer", salary: "₹65,000" },
     };
 
+    const findStoredAccount = (lookup) => {
+      if (!lookup) return null;
+      const savedUsers = readStoredJson(STORAGE_KEYS.ADMIN_USERS, []);
+      const savedEmps = readStoredJson(STORAGE_KEYS.HR_EMPLOYEES, []);
+      const allSaved = [...savedUsers, ...savedEmps];
+      return allSaved.find(
+        (u) => u.email?.toLowerCase() === lookup || u.id?.toLowerCase() === lookup
+      ) || null;
+    };
+
+    const storedMatch = findStoredAccount(clean);
+    if (storedMatch) {
+      return {
+        name: storedMatch.name,
+        role: requestedRole,
+        id: storedMatch.id,
+        dept: storedMatch.dept || "Engineering",
+        designation: storedMatch.role && !["Admin", "HR", "Employee"].includes(storedMatch.role)
+          ? storedMatch.role
+          : (requestedRole === "HR" ? "HR Manager" : (requestedRole === "Admin" ? "System Administrator" : "Software Professional")),
+        salary: storedMatch.salary || "₹85,500",
+        email: storedMatch.email || (clean.includes("@") ? clean : `${clean}@bgtpeople.com`),
+      };
+    }
+
     if (directory[clean]) {
       return {
         ...directory[clean],
-        email: clean.includes("@") ? clean : (directory[clean].role === "HR" ? "hr@bgtpeople.com" : (directory[clean].role === "Admin" ? "admin@bgtpeople.com" : `${clean}@bgtpeople.com`))
+        role: requestedRole,
+        email: clean.includes("@") ? clean : (requestedRole === "HR" ? "hr@bgtpeople.com" : (requestedRole === "Admin" ? "admin@bgtpeople.com" : `${clean}@bgtpeople.com`))
       };
     }
 
@@ -196,9 +309,7 @@ export default function BGTPeople({ initialView = "website" }) {
       parsedName = requestedRole === "Admin" ? "BGT Administrator" : (requestedRole === "HR" ? "Priya Nair" : "Alex Sharma");
     }
 
-    let determinedRole = requestedRole;
-    if (clean.includes("admin") || clean.startsWith("adm")) determinedRole = "Admin";
-    else if (clean.includes("hr") || clean.includes("mgr") || clean.startsWith("mgr")) determinedRole = "HR";
+    const determinedRole = requestedRole;
 
     return {
       name: parsedName,
@@ -217,14 +328,8 @@ export default function BGTPeople({ initialView = "website" }) {
     setLoginFeedback("");
     const enteredId = loginEmail.trim();
 
-    // Dynamically identify role from entered email / ID
-    let role = loginModal.role || "Employee";
-    const cleanId = enteredId.toLowerCase();
-    if (cleanId.includes("admin") || cleanId.startsWith("adm")) {
-      role = "Admin";
-    } else if (cleanId.includes("hr") || cleanId.includes("mgr") || cleanId.startsWith("mgr")) {
-      role = "HR";
-    }
+    // Respect the selected portal role (Employee, HR, or Admin)
+    const role = loginModal.role || "Employee";
 
     let authenticatedUser = null;
 
@@ -282,6 +387,11 @@ export default function BGTPeople({ initialView = "website" }) {
     }
 
     setIsLoggingIn(false);
+    try {
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(authenticatedUser));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
     setCurrentUser(authenticatedUser);
     setLoginModal({ open: false, role: "Employee", notice: "" });
 
@@ -289,59 +399,207 @@ export default function BGTPeople({ initialView = "website" }) {
     setToastMessage(`Welcome back, ${authenticatedUser.name}! Signed in as ${authenticatedUser.role}.`);
     setTimeout(() => setToastMessage(""), 4500);
 
-    // REDIRECT TO FULL PAGE DASHBOARD
-    const targetTab = pendingFeature === "attendance" ? "attendance"
-      : pendingFeature === "payroll" ? "payroll"
-      : pendingFeature === "leave" ? "leaves"
-      : pendingFeature === "onboarding" ? "team"
-      : (authenticatedUser.role === "HR" ? "team" : "overview");
+    // REDIRECT TO DEDICATED PORTAL PAGE URL
+    const featureTab = pendingFeature === "attendance" ? "attendance"
+      : pendingFeature === "payroll" ? (authenticatedUser.role === "Admin" ? "billing" : "payroll")
+      : pendingFeature === "leave" ? (authenticatedUser.role === "Admin" ? "attendance" : "leaves")
+      : pendingFeature === "onboarding" ? (authenticatedUser.role === "HR" ? "recruitment" : (authenticatedUser.role === "Admin" ? "users" : "documents"))
+      : "overview";
+
+    const targetTab =
+      pendingRoute && pendingRoute.role === authenticatedUser.role
+        ? pendingRoute.tab
+        : featureTab;
+    const targetPath = `/${getRoleBasePath(authenticatedUser.role)}/${tabToSlug(targetTab)}`;
 
     setDashboardTab(targetTab);
     setViewMode("dashboard");
     setPendingFeature(null);
+    setPendingRoute(null);
+    navigate(targetPath, { replace: true });
   };
 
   const handleLogout = () => {
+    try {
+      localStorage.removeItem(STORAGE_USER_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     setCurrentUser(null);
     setViewMode("website");
     setDashboardTab("overview");
     setPendingFeature(null);
+    setPendingRoute(null);
     setToastMessage("You have been signed out successfully.");
     setTimeout(() => setToastMessage(""), 3500);
+    navigate("/", { replace: true });
   };
 
   const handleNavClick = (e, targetHref, tabName) => {
     if (e) e.preventDefault();
     setActiveTab(tabName);
-    const targetId = targetHref.replace(/^#/, "");
+    const targetId = targetHref.replace(/^#/, "").toLowerCase();
+    const targetPath = !targetId || targetId === "home" ? "/" : `/${targetId}`;
+    if (location.pathname.toLowerCase() !== targetPath) {
+      navigate(targetPath);
+    }
     const element = document.getElementById(targetId);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.pushState(null, "", `#${targetId}`);
     }
   };
 
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, "");
-    const path = window.location.pathname.replace(/^\//, "");
-    const target = hash || path;
-    if (target && ["home", "about", "features", "contact"].includes(target.toLowerCase())) {
-      const match = target.toLowerCase();
-      const tabName = match.charAt(0).toUpperCase() + match.slice(1);
+    const rawPath = location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
+    const segments = rawPath.split("/").filter(Boolean);
+    const section = segments[0] || "";
+    const subSlug = segments[1] || "";
+
+    // Protected Portal Routes: /employee/*, /hr/*, /admin/*
+    if (section === "employee" || section === "hr" || section === "admin") {
+      const routeRole = section === "hr" ? "HR" : section === "admin" ? "Admin" : "Employee";
+      const targetTab = slugToTab(routeRole, subSlug);
+      const canonicalPath = `/${section}/${tabToSlug(targetTab)}`;
+
+      if (!currentUser || currentUser.role !== routeRole) {
+        setViewMode("website");
+        setPendingRoute({ role: routeRole, tab: targetTab, path: canonicalPath });
+        const noticeMsg = !currentUser
+          ? `Authentication Required: Please sign in as ${routeRole} to access ${canonicalPath}.`
+          : `${canonicalPath} requires ${routeRole} access. Please sign in with a ${routeRole} account.`;
+        setLoginModal((prev) =>
+          prev.open && prev.role === routeRole
+            ? prev
+            : { open: true, role: routeRole, notice: noticeMsg }
+        );
+        return;
+      }
+
+      setLoginModal((prev) => (prev.open ? { open: false, role: routeRole, notice: "" } : prev));
+      setDashboardTab(targetTab);
+      setViewMode("dashboard");
+      return;
+    }
+
+    // Generic dashboard shortcut routes: /dashboard, /portal
+    if (section === "dashboard" || section === "portal") {
+      if (currentUser) {
+        const dest = `/${getRoleBasePath(currentUser.role)}/dashboard`;
+        if (rawPath !== dest) navigate(dest, { replace: true });
+      } else {
+        setViewMode("website");
+        setPendingRoute({ role: "Employee", tab: "overview", path: "/employee/dashboard" });
+        setLoginModal((prev) =>
+          prev.open ? prev : { open: true, role: "Employee", notice: "Please sign in to open your dashboard." }
+        );
+      }
+      return;
+    }
+
+    // Dedicated login routes: /login, /login/employee, /login/hr, /login/admin
+    if (section === "login") {
+      const loginRole = subSlug === "hr" ? "HR" : subSlug === "admin" ? "Admin" : "Employee";
+      if (currentUser && currentUser.role === loginRole) {
+        navigate(`/${getRoleBasePath(loginRole)}/dashboard`, { replace: true });
+        return;
+      }
+      setViewMode("website");
+      setLoginModal((prev) =>
+        prev.open && prev.role === loginRole
+          ? prev
+          : { open: true, role: loginRole, notice: prev.notice || "" }
+      );
+      return;
+    }
+
+    // Public landing / marketing routes: /, /home, /about, /features, /contact, /people
+    setViewMode("website");
+    const hashTarget = location.hash.replace(/^#/, "").toLowerCase();
+    const sectionTarget = hashTarget || (["home", "about", "features", "contact"].includes(section) ? section : "");
+    if (sectionTarget && ["home", "about", "features", "contact"].includes(sectionTarget)) {
+      const tabName = sectionTarget.charAt(0).toUpperCase() + sectionTarget.slice(1);
       setActiveTab(tabName);
       setTimeout(() => {
-        const el = document.getElementById(match);
+        const el = document.getElementById(sectionTarget);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-      }, 150);
+      }, 120);
+    } else if (rawPath === "/" || section === "people") {
+      setActiveTab("Home");
     }
-  }, []);
+  }, [location.pathname, location.hash, currentUser, navigate]);
 
   // =========================================================================
   // FULL PAGE DASHBOARD VIEW (Shown after login instead of small modal cards)
   // =========================================================================
   if (viewMode === "dashboard" && currentUser) {
+    if (currentUser.role === "Employee") {
+      return (
+        <EmployeeDashboard
+          currentUser={currentUser}
+          dashboardTab={dashboardTab}
+          setDashboardTab={navigateToTab}
+          isCheckedIn={isCheckedIn}
+          checkInTime={checkInTime}
+          handlePunchToggle={handlePunchToggle}
+          leaveType={leaveType}
+          setLeaveType={setLeaveType}
+          leaveDays={leaveDays}
+          setLeaveDays={setLeaveDays}
+          leaveReason={leaveReason}
+          setLeaveReason={setLeaveReason}
+          leaveSubmitted={leaveSubmitted}
+          handleLeaveSubmit={handleLeaveSubmit}
+          leaveRequestsList={leaveRequestsList}
+          payslipDownloaded={payslipDownloaded}
+          setPayslipDownloaded={setPayslipDownloaded}
+          setViewMode={handleSetViewMode}
+          handleLogout={handleLogout}
+          toastMessage={toastMessage}
+          setToastMessage={setToastMessage}
+        />
+      );
+    }
+
+    if (currentUser.role === "HR") {
+      return (
+        <HRDashboard
+          currentUser={currentUser}
+          dashboardTab={dashboardTab}
+          setDashboardTab={navigateToTab}
+          leaveRequestsList={leaveRequestsList}
+          setLeaveRequestsList={setLeaveRequestsList}
+          onboardingSteps={onboardingSteps}
+          toggleOnboardingStep={toggleOnboardingStep}
+          payslipDownloaded={payslipDownloaded}
+          setPayslipDownloaded={setPayslipDownloaded}
+          setViewMode={handleSetViewMode}
+          handleLogout={handleLogout}
+          toastMessage={toastMessage}
+          setToastMessage={setToastMessage}
+        />
+      );
+    }
+
+    if (currentUser.role === "Admin") {
+      return (
+        <AdminDashboard
+          currentUser={currentUser}
+          dashboardTab={dashboardTab}
+          setDashboardTab={navigateToTab}
+          leaveRequestsList={leaveRequestsList}
+          setLeaveRequestsList={setLeaveRequestsList}
+          payslipDownloaded={payslipDownloaded}
+          setPayslipDownloaded={setPayslipDownloaded}
+          setViewMode={handleSetViewMode}
+          handleLogout={handleLogout}
+          toastMessage={toastMessage}
+          setToastMessage={setToastMessage}
+        />
+      );
+    }
+
     const isHR = currentUser.role === "HR";
     const isAdmin = currentUser.role === "Admin";
 
@@ -455,7 +713,7 @@ export default function BGTPeople({ initialView = "website" }) {
                       setDashboardTab(tab.id);
                       setSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all ${
+                    className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm sm:text-[15px] font-semibold transition-all ${
                       active
                         ? "bg-gradient-to-r from-[#7c3aed] to-[#9333ea] text-white shadow-lg shadow-purple-600/30"
                         : "text-slate-300 hover:text-white hover:bg-white/5"
@@ -794,8 +1052,11 @@ export default function BGTPeople({ initialView = "website" }) {
                   </div>
                   <button
                     onClick={() => {
+                      const filename = downloadPayslipPdf(currentUser);
                       setPayslipDownloaded(true);
+                      setToastMessage(`Downloaded ${filename}`);
                       setTimeout(() => setPayslipDownloaded(false), 3000);
+                      setTimeout(() => setToastMessage(""), 4000);
                     }}
                     className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 shadow-md flex items-center gap-2 transition"
                   >
@@ -1170,10 +1431,7 @@ export default function BGTPeople({ initialView = "website" }) {
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => {
-                setDashboardTab(currentUser.role === "HR" ? "team" : "overview");
-                setViewMode("dashboard");
-              }}
+              onClick={() => handleSetViewMode("dashboard", "overview")}
               className="px-4 py-1.5 rounded-full bg-white text-purple-900 text-xs font-extrabold hover:bg-purple-50 shadow-md transition flex items-center gap-1.5"
             >
               <span>Go to Full Dashboard</span>
@@ -1245,7 +1503,7 @@ export default function BGTPeople({ initialView = "website" }) {
               </div>
             ) : (
               <button
-                onClick={() => setLoginModal({ open: true, role: "Employee", notice: "" })}
+                onClick={() => openLogin("Employee")}
                 className="group relative inline-flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm lg:text-base font-bold text-white bg-gradient-to-r from-[#8b2cf5] via-[#db2777] to-[#ea580c] hover:opacity-95 shadow-md shadow-orange-500/25 hover:shadow-xl transition-all"
               >
                 <span>Get Started</span>
@@ -1298,7 +1556,7 @@ export default function BGTPeople({ initialView = "website" }) {
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setLoginModal({ open: true, role: "Employee" });
+                    openLogin("Employee");
                   }}
                   className="px-3 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-bold hover:bg-purple-200 transition"
                 >
@@ -1307,7 +1565,7 @@ export default function BGTPeople({ initialView = "website" }) {
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setLoginModal({ open: true, role: "HR" });
+                    openLogin("HR");
                   }}
                   className="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold hover:bg-emerald-200 transition"
                 >
@@ -1348,10 +1606,7 @@ export default function BGTPeople({ initialView = "website" }) {
             <div className="mt-7 sm:mt-8 flex items-center gap-4 flex-wrap">
               {currentUser ? (
                 <button
-                  onClick={() => {
-                    setDashboardTab(currentUser.role === 'HR' ? 'team' : 'overview');
-                    setViewMode('dashboard');
-                  }}
+                  onClick={() => handleSetViewMode("dashboard", "overview")}
                   className="group inline-flex items-center gap-2.5 px-8 py-3 rounded-full text-sm sm:text-base font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg shadow-emerald-500/25 hover:shadow-xl transition-all"
                 >
                   <div className="w-2.5 h-2.5 rounded-full bg-emerald-200 animate-pulse"></div>
@@ -1416,10 +1671,7 @@ export default function BGTPeople({ initialView = "website" }) {
                 </p>
                 {currentUser?.role === "Employee" ? (
                   <button
-                    onClick={() => {
-                      setDashboardTab("attendance");
-                      setViewMode("dashboard");
-                    }}
+                    onClick={() => handleSetViewMode("dashboard", "attendance")}
                     className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 shadow-md shadow-emerald-500/20 transition"
                   >
                     <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
@@ -1461,10 +1713,7 @@ export default function BGTPeople({ initialView = "website" }) {
                 </p>
                 {currentUser?.role === "HR" ? (
                   <button
-                    onClick={() => {
-                      setDashboardTab("team");
-                      setViewMode("dashboard");
-                    }}
+                    onClick={() => handleSetViewMode("dashboard", "overview")}
                     className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 shadow-md shadow-emerald-500/20 transition"
                   >
                     <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
@@ -1929,7 +2178,7 @@ export default function BGTPeople({ initialView = "website" }) {
 
                 <div className="mt-6 flex justify-end gap-3">
                   <button
-                    onClick={() => { setFeatureModal({ open: false, type: "attendance" }); setLoginModal({ open: true, role: "Employee" }); }}
+                    onClick={() => { setFeatureModal({ open: false, type: "attendance" }); openLogin("Employee"); }}
                     className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md transition"
                   >
                     Open Full Attendance Dashboard →
@@ -1965,8 +2214,11 @@ export default function BGTPeople({ initialView = "website" }) {
 
                   <button
                     onClick={() => {
+                      const filename = downloadPayslipPdf(currentUser || {});
                       setPayslipDownloaded(true);
+                      setToastMessage(`Downloaded ${filename}`);
                       setTimeout(() => setPayslipDownloaded(false), 3000);
+                      setTimeout(() => setToastMessage(""), 4000);
                     }}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md shadow-amber-500/25 transition"
                   >
@@ -2007,7 +2259,7 @@ export default function BGTPeople({ initialView = "website" }) {
 
                 <div className="flex justify-end gap-3">
                   <button
-                    onClick={() => { setFeatureModal({ open: false, type: "payroll" }); setLoginModal({ open: true, role: "Employee" }); }}
+                    onClick={() => { setFeatureModal({ open: false, type: "payroll" }); openLogin("Employee"); }}
                     className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md transition"
                   >
                     Login for Tax & Claims Portal →
@@ -2186,7 +2438,7 @@ export default function BGTPeople({ initialView = "website" }) {
                 <div className="flex justify-between items-center">
                   <span className="text-xs text-slate-500">Click any task above to toggle completion</span>
                   <button
-                    onClick={() => { setFeatureModal({ open: false, type: "onboarding" }); setLoginModal({ open: true, role: "HR" }); }}
+                    onClick={() => { setFeatureModal({ open: false, type: "onboarding" }); openLogin("HR"); }}
                     className="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold shadow-md transition"
                   >
                     Open HR Onboarding Center →
@@ -2245,7 +2497,7 @@ export default function BGTPeople({ initialView = "website" }) {
 
                 <div className="flex justify-end gap-3">
                   <button
-                    onClick={() => { setFeatureModal({ open: false, type: "workflow" }); setLoginModal({ open: true, role: "HR" }); }}
+                    onClick={() => { setFeatureModal({ open: false, type: "workflow" }); openLogin("HR"); }}
                     className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition"
                   >
                     Open HR Workflow Settings →
@@ -2262,7 +2514,22 @@ export default function BGTPeople({ initialView = "website" }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative border border-purple-100">
             <button
-              onClick={() => setLoginModal({ open: false, role: "Employee", notice: "" })}
+              onClick={() => {
+                setLoginModal({ open: false, role: "Employee", notice: "" });
+                setPendingFeature(null);
+                setPendingRoute(null);
+                const p = location.pathname.toLowerCase();
+                if (
+                  p.startsWith("/login") ||
+                  p.startsWith("/employee") ||
+                  p.startsWith("/hr") ||
+                  p.startsWith("/admin") ||
+                  p === "/dashboard" ||
+                  p === "/portal"
+                ) {
+                  navigate("/", { replace: true });
+                }
+              }}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition"
             >
               <CloseIcon className="w-5 h-5" />
@@ -2275,6 +2542,9 @@ export default function BGTPeople({ initialView = "website" }) {
                 onClick={() => {
                   setLoginModal(prev => ({ ...prev, role: "Employee" }));
                   setLoginFeedback("");
+                  if (location.pathname.toLowerCase().startsWith("/login")) {
+                    navigate("/login/employee", { replace: true });
+                  }
                 }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition ${
                   loginModal.role === "Employee" ? "bg-white text-[#7c3aed] shadow-sm" : "text-slate-500 hover:text-slate-800"
@@ -2287,6 +2557,9 @@ export default function BGTPeople({ initialView = "website" }) {
                 onClick={() => {
                   setLoginModal(prev => ({ ...prev, role: "HR" }));
                   setLoginFeedback("");
+                  if (location.pathname.toLowerCase().startsWith("/login")) {
+                    navigate("/login/hr", { replace: true });
+                  }
                 }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition ${
                   loginModal.role === "HR" ? "bg-white text-[#10b981] shadow-sm" : "text-slate-500 hover:text-slate-800"
@@ -2299,6 +2572,9 @@ export default function BGTPeople({ initialView = "website" }) {
                 onClick={() => {
                   setLoginModal(prev => ({ ...prev, role: "Admin" }));
                   setLoginFeedback("");
+                  if (location.pathname.toLowerCase().startsWith("/login")) {
+                    navigate("/login/admin", { replace: true });
+                  }
                 }}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition ${
                   loginModal.role === "Admin" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-800"
