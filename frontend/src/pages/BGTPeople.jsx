@@ -1,10 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import EmployeeDashboard from "../components/EmployeeDashboard";
 import HRDashboard from "../components/HRDashboard";
 import AdminDashboard from "../components/AdminDashboard";
 import { downloadPayslipPdf } from "../utils/generatePayslipPdf";
-import { STORAGE_KEYS, readStoredJson } from "../utils/storage";
+import {
+  STORAGE_KEYS,
+  getDefaultAdminUsers,
+  DEFAULT_HR_EMPLOYEES,
+  DEFAULT_LEAVE_REQUESTS,
+  readStoredJson,
+  usePersistedState,
+  isValidWorkEmail,
+} from "../utils/storage";
 import {
   Sun,
   Moon,
@@ -101,6 +109,7 @@ export default function BGTPeople({ initialView = "website" }) {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginFeedback, setLoginFeedback] = useState("");
   const [toastMessage, setToastMessage] = useState("");
+  const isLoggingOutRef = useRef(false);
 
   const navigateToTab = (tab, targetRole = currentUser?.role) => {
     const resolvedTab = tab || "overview";
@@ -152,11 +161,10 @@ export default function BGTPeople({ initialView = "website" }) {
   const [leaveDays, setLeaveDays] = useState(1);
   const [leaveReason, setLeaveReason] = useState("");
   const [leaveSubmitted, setLeaveSubmitted] = useState(false);
-  const [leaveRequestsList, setLeaveRequestsList] = useState([
-    { id: 1, type: "Casual Leave", dates: "Nov 14 - Nov 15", days: "2 days", status: "Approved" },
-    { id: 2, type: "Sick Leave", dates: "Oct 28", days: "1 day", status: "Approved" },
-    { id: 3, type: "Annual Leave", dates: "Dec 24 - Dec 26", days: "3 days", status: "Pending" }
-  ]);
+  const [leaveRequestsList, setLeaveRequestsList] = usePersistedState(
+    STORAGE_KEYS.LEAVE_REQUESTS,
+    DEFAULT_LEAVE_REQUESTS
+  );
   const [onboardingSteps, setOnboardingSteps] = useState([
     { id: 1, title: "Personal Details & KYC Documentation", done: true },
     { id: 2, title: "Bank Account & Direct Deposit Information", done: true },
@@ -186,9 +194,15 @@ export default function BGTPeople({ initialView = "website" }) {
     if (!leaveReason.trim()) return;
     const newReq = {
       id: Date.now(),
+      employeeName: currentUser?.name || "Employee",
+      employeeId: currentUser?.id || "EMP001",
+      employeeEmail: currentUser?.email || "",
+      department: currentUser?.dept || "Engineering",
       type: leaveType,
       dates: `Next Week (${leaveDays} ${leaveDays > 1 ? 'days' : 'day'})`,
       days: `${leaveDays} ${leaveDays > 1 ? 'days' : 'day'}`,
+      reason: leaveReason.trim(),
+      submittedAt: new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
       status: "Pending"
     };
     setLeaveRequestsList([newReq, ...leaveRequestsList]);
@@ -247,6 +261,44 @@ export default function BGTPeople({ initialView = "website" }) {
     setViewMode("dashboard");
   };
 
+  const findRegisteredAccount = (input, targetRole = "Employee") => {
+    const clean = (input || "").trim().toLowerCase();
+    if (!clean) return null;
+
+    const savedUsers = readStoredJson(STORAGE_KEYS.ADMIN_USERS, getDefaultAdminUsers());
+    const savedEmps = readStoredJson(STORAGE_KEYS.HR_EMPLOYEES, DEFAULT_HR_EMPLOYEES);
+
+    const matchByLookup = (u) =>
+      u.email?.toLowerCase() === clean || u.id?.toLowerCase() === clean;
+
+    const adminMatch = savedUsers.find(matchByLookup);
+    const hrMatch = savedEmps.find(matchByLookup);
+
+    if (targetRole === "Employee") {
+      // Employee portal login is strictly limited to employees added by HR or Admin
+      const empRecord =
+        hrMatch || (adminMatch && adminMatch.role === "Employee" ? adminMatch : null);
+      if (!empRecord) return null;
+      const isSuspended =
+        adminMatch?.status === "Suspended" || empRecord.status === "Suspended";
+      return { suspended: isSuspended, record: empRecord };
+    }
+
+    if (targetRole === "HR") {
+      // HR portal login is strictly limited to HR accounts added by Admin
+      const hrAdminRecord = adminMatch && adminMatch.role === "HR" ? adminMatch : null;
+      if (!hrAdminRecord) return null;
+      const isSuspended = hrAdminRecord.status === "Suspended";
+      return { suspended: isSuspended, record: hrAdminRecord };
+    }
+
+    const anyMatch = adminMatch || hrMatch;
+    if (!anyMatch) return null;
+    const isSuspended =
+      adminMatch?.status === "Suspended" || anyMatch.status === "Suspended";
+    return { suspended: isSuspended, record: anyMatch };
+  };
+
   const resolveUserIdentity = (input, requestedRole = "Employee") => {
     const clean = (input || "").trim().toLowerCase();
 
@@ -263,18 +315,9 @@ export default function BGTPeople({ initialView = "website" }) {
       "emp003": { name: "Rahul Verma", role: "Employee", id: "EMP003", dept: "Quality Assurance", designation: "QA Engineer", salary: "₹65,000" },
     };
 
-    const findStoredAccount = (lookup) => {
-      if (!lookup) return null;
-      const savedUsers = readStoredJson(STORAGE_KEYS.ADMIN_USERS, []);
-      const savedEmps = readStoredJson(STORAGE_KEYS.HR_EMPLOYEES, []);
-      const allSaved = [...savedUsers, ...savedEmps];
-      return allSaved.find(
-        (u) => u.email?.toLowerCase() === lookup || u.id?.toLowerCase() === lookup
-      ) || null;
-    };
-
-    const storedMatch = findStoredAccount(clean);
-    if (storedMatch) {
+    const registered = findRegisteredAccount(clean, requestedRole);
+    if (registered?.record) {
+      const storedMatch = registered.record;
       return {
         name: storedMatch.name,
         role: requestedRole,
@@ -288,12 +331,17 @@ export default function BGTPeople({ initialView = "website" }) {
       };
     }
 
-    if (directory[clean]) {
+    if (directory[clean] && directory[clean].role === requestedRole) {
       return {
         ...directory[clean],
         role: requestedRole,
         email: clean.includes("@") ? clean : (requestedRole === "HR" ? "hr@bgtpeople.com" : (requestedRole === "Admin" ? "admin@bgtpeople.com" : `${clean}@bgtpeople.com`))
       };
+    }
+
+    // Do not auto-create accounts for unregistered Employee or HR logins
+    if (requestedRole === "Employee" || requestedRole === "HR") {
+      return null;
     }
 
     let parsedName = "";
@@ -306,18 +354,16 @@ export default function BGTPeople({ initialView = "website" }) {
     } else if (clean) {
       parsedName = clean.toUpperCase();
     } else {
-      parsedName = requestedRole === "Admin" ? "BGT Administrator" : (requestedRole === "HR" ? "Priya Nair" : "Alex Sharma");
+      parsedName = requestedRole === "Admin" ? "BGT Administrator" : "Priya Nair";
     }
-
-    const determinedRole = requestedRole;
 
     return {
       name: parsedName,
-      role: determinedRole,
+      role: requestedRole,
       email: clean.includes("@") ? clean : `${clean}@bgtpeople.com`,
-      id: determinedRole === "Admin" ? "ADM001" : (determinedRole === "HR" ? "MGR001" : "EMP001"),
-      dept: determinedRole === "HR" ? "Human Resources" : (determinedRole === "Admin" ? "Executive Management" : "Engineering"),
-      designation: determinedRole === "HR" ? "HR Manager" : (determinedRole === "Admin" ? "System Administrator" : "Software Professional"),
+      id: requestedRole === "Admin" ? "ADM001" : "MGR001",
+      dept: requestedRole === "HR" ? "Human Resources" : "Executive Management",
+      designation: requestedRole === "HR" ? "HR Manager" : "System Administrator",
       salary: "₹85,500"
     };
   };
@@ -328,8 +374,27 @@ export default function BGTPeople({ initialView = "website" }) {
     setLoginFeedback("");
     const enteredId = loginEmail.trim();
 
+    if (!isValidWorkEmail(enteredId)) {
+      setIsLoggingIn(false);
+      setLoginFeedback("Please enter a valid work email in user@company.domain format (e.g. user@bgtpeople.com).");
+      return;
+    }
+
+    if (!loginPassword.trim()) {
+      setIsLoggingIn(false);
+      setLoginFeedback("Please enter your password.");
+      return;
+    }
+
     // Respect the selected portal role (Employee, HR, or Admin)
     const role = loginModal.role || "Employee";
+    const localMatch = findRegisteredAccount(enteredId, role);
+
+    if (localMatch?.suspended) {
+      setIsLoggingIn(false);
+      setLoginFeedback("Account suspended: Your access has been disabled by Admin. Please contact HR or Admin.");
+      return;
+    }
 
     let authenticatedUser = null;
 
@@ -347,12 +412,12 @@ export default function BGTPeople({ initialView = "website" }) {
           const matched = resolveUserIdentity(enteredId, "HR");
           authenticatedUser = {
             role: "HR",
-            name: m.name || matched.name,
-            email: m.email || enteredId || matched.email,
-            id: m.managerId || matched.id,
-            dept: m.department || matched.dept,
-            designation: m.domain || matched.designation,
-            salary: matched.salary
+            name: m.name || matched?.name || "HR Manager",
+            email: m.email || enteredId || matched?.email,
+            id: m.managerId || matched?.id || "MGR001",
+            dept: m.department || matched?.dept || "Human Resources",
+            designation: m.domain || matched?.designation || "HR Manager",
+            salary: matched?.salary || "₹95,000"
           };
         }
       } else if (role === "Employee") {
@@ -368,12 +433,12 @@ export default function BGTPeople({ initialView = "website" }) {
           const matched = resolveUserIdentity(enteredId, "Employee");
           authenticatedUser = {
             role: "Employee",
-            name: u.jobInfo?.name || u.personalInfo?.name || u.name || matched.name,
-            email: u.jobInfo?.email || enteredId || matched.email,
-            id: u.jobInfo?.employeeId || matched.id,
-            dept: u.jobInfo?.department || matched.dept,
-            designation: u.jobInfo?.designation || matched.designation,
-            salary: u.jobInfo?.baseSalary ? `₹${u.jobInfo.baseSalary.toLocaleString("en-IN")}` : matched.salary
+            name: u.jobInfo?.name || u.personalInfo?.name || u.name || matched?.name || enteredId,
+            email: u.jobInfo?.email || enteredId || matched?.email,
+            id: u.jobInfo?.employeeId || matched?.id || "EMP001",
+            dept: u.jobInfo?.department || matched?.dept || "Engineering",
+            designation: u.jobInfo?.designation || matched?.designation || "Associate",
+            salary: u.jobInfo?.baseSalary ? `₹${u.jobInfo.baseSalary.toLocaleString("en-IN")}` : (matched?.salary || "₹85,500")
           };
         }
       }
@@ -384,6 +449,16 @@ export default function BGTPeople({ initialView = "website" }) {
     // Fallback if backend offline or Admin
     if (!authenticatedUser) {
       authenticatedUser = resolveUserIdentity(enteredId, role);
+    }
+
+    if (!authenticatedUser) {
+      setIsLoggingIn(false);
+      setLoginFeedback(
+        role === "HR"
+          ? "Access denied: HR account not found. Ask Admin to add you first."
+          : "Access denied: Employee account not found. Ask HR or Admin to add you first."
+      );
+      return;
     }
 
     setIsLoggingIn(false);
@@ -420,6 +495,7 @@ export default function BGTPeople({ initialView = "website" }) {
   };
 
   const handleLogout = () => {
+    isLoggingOutRef.current = true;
     try {
       localStorage.removeItem(STORAGE_USER_KEY);
     } catch {
@@ -430,6 +506,7 @@ export default function BGTPeople({ initialView = "website" }) {
     setDashboardTab("overview");
     setPendingFeature(null);
     setPendingRoute(null);
+    setLoginModal({ open: false, role: "Employee", notice: "" });
     setToastMessage("You have been signed out successfully.");
     setTimeout(() => setToastMessage(""), 3500);
     navigate("/", { replace: true });
@@ -457,6 +534,7 @@ export default function BGTPeople({ initialView = "website" }) {
 
     // Protected Portal Routes: /employee/*, /hr/*, /admin/*
     if (section === "employee" || section === "hr" || section === "admin") {
+      if (isLoggingOutRef.current) return;
       const routeRole = section === "hr" ? "HR" : section === "admin" ? "Admin" : "Employee";
       const targetTab = slugToTab(routeRole, subSlug);
       const canonicalPath = `/${section}/${tabToSlug(targetTab)}`;
@@ -513,7 +591,13 @@ export default function BGTPeople({ initialView = "website" }) {
     }
 
     // Public landing / marketing routes: /, /home, /about, /features, /contact, /people
+    isLoggingOutRef.current = false;
     setViewMode("website");
+    setLoginModal((prev) =>
+      prev.open && prev.notice?.startsWith("Authentication Required:")
+        ? { open: false, role: "Employee", notice: "" }
+        : prev
+    );
     const hashTarget = location.hash.replace(/^#/, "").toLowerCase();
     const sectionTarget = hashTarget || (["home", "about", "features", "contact"].includes(section) ? section : "");
     if (sectionTarget && ["home", "about", "features", "contact"].includes(sectionTarget)) {
@@ -1394,7 +1478,7 @@ export default function BGTPeople({ initialView = "website" }) {
 
         {/* Global Toast in Dashboard */}
         {toastMessage && (
-          <div className="fixed top-6 right-6 z-50 bg-[#110b37] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-top duration-300">
+          <div className="fixed bottom-6 right-6 z-50 bg-[#110b37] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-bottom duration-300">
             <div className="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-sm shadow">
               ✓
             </div>
@@ -2615,23 +2699,29 @@ export default function BGTPeople({ initialView = "website" }) {
               </p>
             </div>
 
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <form onSubmit={handleLoginSubmit} noValidate className="space-y-4">
               <div>
                 <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
-                  {loginModal.role === "HR" ? "Manager ID or Email" : (loginModal.role === "Admin" ? "Admin Email" : "Employee ID or Email")}
+                  {loginModal.role === "HR" ? "HR Work Email" : (loginModal.role === "Admin" ? "Admin Work Email" : "Employee Work Email")}
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   required
+                  pattern="^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$"
+                  title="Enter a valid work email in user@company.domain format"
                   value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
+                  onChange={(e) => {
+                    setLoginEmail(e.target.value);
+                    if (loginFeedback) setLoginFeedback("");
+                  }}
                   placeholder={
                     loginModal.role === "HR"
-                      ? "e.g. manager ID or hr@company.com"
-                      : (loginModal.role === "Admin" ? "e.g. admin@company.com" : "e.g. employee ID or email")
+                      ? "e.g. hr@company.com"
+                      : (loginModal.role === "Admin" ? "e.g. admin@company.com" : "e.g. user@company.com")
                   }
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-400 text-sm"
                 />
+                <p className="text-[11px] text-slate-400 mt-1">Format: user@company.domain</p>
               </div>
               <div>
                 <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Password</label>
@@ -2677,7 +2767,7 @@ export default function BGTPeople({ initialView = "website" }) {
       )}
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-[#110b37] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-top duration-300">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#110b37] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-bottom duration-300">
           <div className="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-sm shadow">
             ✓
           </div>

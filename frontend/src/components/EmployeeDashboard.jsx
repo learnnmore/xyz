@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import { downloadPayslipPdf, downloadDocumentPdf } from "../utils/generatePayslipPdf";
+import NotificationBell from "./NotificationBell";
+import {
+  STORAGE_KEYS,
+  DEFAULT_EMPLOYEE_TICKETS,
+  DEFAULT_HR_TICKETS,
+  DEFAULT_ADMIN_TICKETS,
+  usePersistedState,
+  syncTicketToQueue,
+  useTimeGreeting,
+  useReadNotifications,
+} from "../utils/storage";
 import {
   Home,
   CalendarCheck,
@@ -61,6 +72,10 @@ export default function EmployeeDashboard({
   toastMessage,
   setToastMessage
 }) {
+  const timeGreeting = useTimeGreeting();
+  const { isRead, markAsRead, markAllRead, getUnreadCount } = useReadNotifications(
+    `bgt_read_notifs_emp_${currentUser?.id || "emp"}`
+  );
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [chartPeriod, setChartPeriod] = useState("This Month");
@@ -70,10 +85,10 @@ export default function EmployeeDashboard({
   const [showKnowMoreModal, setShowKnowMoreModal] = useState(false);
   const [helpdeskSubject, setHelpdeskSubject] = useState("");
   const [helpdeskMessage, setHelpdeskMessage] = useState("");
-  const [tickets, setTickets] = useState([
-    { id: "TKT-1042", subject: "VPN Access Setup for Remote Work", category: "IT Support", date: "Nov 28, 2026", status: "Resolved" },
-    { id: "TKT-1088", subject: "Tax Declaration Proof Upload Query", category: "Payroll & Finance", date: "Nov 30, 2026", status: "In Progress" }
-  ]);
+  const [tickets, setTickets] = usePersistedState(
+    STORAGE_KEYS.EMPLOYEE_TICKETS,
+    DEFAULT_EMPLOYEE_TICKETS
+  );
   const [profilePhone, setProfilePhone] = useState("+91 98765 43211");
   const [profileLocation, setProfileLocation] = useState("Bangalore HQ");
 
@@ -171,11 +186,42 @@ export default function EmployeeDashboard({
     { date: "Nov 25, 2026", in: "--:--", out: "--:--", hours: "0.0 hrs", remarks: "Approved Leave", status: "Leave" }
   ];
 
+  const matchesCurrentUser = (record) =>
+    (!record.employeeId && !record.employeeEmail) ||
+    (currentUser?.id && record.employeeId === currentUser.id) ||
+    (currentUser?.email && record.employeeEmail?.toLowerCase() === currentUser.email.toLowerCase());
+
+  const myTicketsList = tickets.filter(matchesCurrentUser);
+  const myLeaveRequests = leaveRequestsList.filter(matchesCurrentUser);
+
+  const ticketNotifications = myTicketsList.slice(0, 2).map((t) => ({
+    id: `tkt-${t.id}-${t.status}`,
+    text: `Helpdesk (${t.id} • ${t.status}): ${t.subject}`,
+    time: t.date,
+    type: "info",
+    targetTab: "helpdesk",
+  }));
+
+  const leaveNotifications = myLeaveRequests.slice(0, 2).map((l) => ({
+    id: `leave-${l.id}-${l.status}`,
+    text:
+      l.status === "Rejected"
+        ? `Your ${l.type} (${l.dates}) was rejected`
+        : l.status === "Approved"
+          ? `Your ${l.type} (${l.dates}) has been approved`
+          : `Your ${l.type} (${l.dates}) is pending approval`,
+    time: l.submittedAt || l.dates,
+    type: l.status === "Approved" ? "success" : "info",
+    targetTab: "leaves",
+  }));
+
   const notificationsList = [
-    { id: 1, text: "Your leave request has been approved", time: "2 min ago", type: "success" },
-    { id: 2, text: "Payslip for November is available", time: "1 hour ago", type: "info" },
-    { id: 3, text: "You achieved 100% attendance this month!", time: "2 hours ago", type: "star" }
+    ...leaveNotifications,
+    ...ticketNotifications,
+    { id: 2, text: "Payslip for November is available", time: "1 hour ago", type: "info", targetTab: "payroll" },
+    { id: 3, text: "You achieved 100% attendance this month!", time: "2 hours ago", type: "star", targetTab: "attendance" }
   ];
+  const unreadNotificationsCount = getUnreadCount(notificationsList);
 
   const upcomingEvents = [
     { day: "05", month: "Dec", title: "Casual Leave", sub: "5 Dec – 5 Dec, 2026", badge: "Upcoming", badgeStyle: "bg-[#ede9fe] text-[#7c3aed]" },
@@ -201,22 +247,60 @@ export default function EmployeeDashboard({
   const handleTicketSubmit = (e) => {
     e.preventDefault();
     if (!helpdeskSubject.trim()) return;
+    const ticketId = `TKT-${Date.now().toString().slice(-4)}`;
+    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+    const empName = currentUser?.name || "Employee";
+    const empId = currentUser?.id || "EMP001";
+    const empDept = currentUser?.dept || "Engineering";
+    const cleanSubject = helpdeskSubject.trim();
+    const cleanDetails = helpdeskMessage.trim();
+
     const newTicket = {
-      id: `TKT-${Math.floor(1100 + Math.random() * 800)}`,
-      subject: helpdeskSubject,
+      id: ticketId,
+      employeeName: empName,
+      employeeId: empId,
+      employeeEmail: currentUser?.email || "",
+      department: empDept,
+      subject: cleanSubject,
+      details: cleanDetails,
       category: "Employee Request",
-      date: "Dec 01, 2026",
+      date: todayStr,
       status: "Open"
     };
     setTickets([newTicket, ...tickets]);
+
+    // Route employee helpdesk message to HR Escalation Queue and Admin Support Tickets
+    syncTicketToQueue(STORAGE_KEYS.HR_TICKETS, DEFAULT_HR_TICKETS, {
+      id: ticketId,
+      emp: empName,
+      employeeId: empId,
+      subject: cleanSubject,
+      details: cleanDetails,
+      dept: empDept,
+      priority: "Medium",
+      status: "Open",
+      date: todayStr,
+    });
+    syncTicketToQueue(STORAGE_KEYS.ADMIN_TICKETS, DEFAULT_ADMIN_TICKETS, {
+      id: ticketId,
+      reporter: `${empName} (${empId} • ${empDept})`,
+      subject: cleanSubject,
+      details: cleanDetails,
+      priority: "Medium",
+      status: "Open",
+      date: todayStr,
+    });
+
     setHelpdeskSubject("");
     setHelpdeskMessage("");
-    setToastMessage(`Support ticket ${newTicket.id} submitted!`);
-    setTimeout(() => setToastMessage(""), 3500);
+    setToastMessage(`Ticket ${newTicket.id} submitted and routed to HR & Admin Helpdesk!`);
+    setTimeout(() => setToastMessage(""), 4000);
   };
 
-  const approvedLeavesCount = leaveRequestsList.filter(l => l.status === "Approved").length + 3;
-  const pendingLeavesCount = leaveRequestsList.filter(l => l.status === "Pending").length + 1;
+  const approvedLeavesCount = myLeaveRequests.filter(l => l.status === "Approved").length;
+  const pendingLeavesCount = myLeaveRequests.filter(l => l.status === "Pending").length;
+  const rejectedLeavesCount = myLeaveRequests.filter(l => l.status === "Rejected").length;
+  const availableLeaveDays = Math.max(0, 30 - approvedLeavesCount);
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#f6f3ff] text-slate-800 font-sans">
@@ -264,8 +348,10 @@ export default function EmployeeDashboard({
                   <span className="text-white">BGT</span>
                   <span className="text-[#c084fc] ml-0.5">People</span>
                 </div>
-                <span className="text-xs text-purple-200/80 font-medium block mt-0.5">
-                  Smart HR • Better Work
+                <span className="text-xs text-purple-200/80 font-medium block mt-0.5 truncate max-w-[175px]">
+                  {currentUser?.designation && currentUser.designation !== currentUser?.role
+                    ? `${currentUser?.role || "Employee"} • ${currentUser.designation}`
+                    : `${currentUser?.role || "Employee"} Portal`}
                 </span>
               </div>
             </div>
@@ -427,37 +513,22 @@ export default function EmployeeDashboard({
 
           {/* Right Notification & Profile Controls */}
           <div className="flex items-center gap-3 relative">
-            <button
-              onClick={() => {
+            <NotificationBell
+              title="Notifications"
+              notifications={notificationsList}
+              isOpen={showNotifications}
+              onToggle={() => {
                 setShowNotifications(!showNotifications);
                 setShowUserMenu(false);
               }}
-              className="relative w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-purple-100 flex items-center justify-center text-slate-700 shadow-sm transition"
-              title="Notifications"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
-                {notificationsList.length}
-              </span>
-            </button>
-
-            {/* Notifications Dropdown */}
-            {showNotifications && (
-              <div className="absolute right-12 top-12 w-72 bg-white rounded-2xl shadow-xl border border-purple-100 p-4 z-50">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-slate-800">Notifications ({notificationsList.length})</span>
-                  <button onClick={() => setShowNotifications(false)} className="text-xs text-purple-600 font-semibold">Close</button>
-                </div>
-                <div className="space-y-2.5">
-                  {notificationsList.map((n) => (
-                    <div key={n.id} className="text-xs p-2.5 rounded-xl bg-purple-50/50 border border-purple-100/60">
-                      <p className="font-semibold text-slate-800">{n.text}</p>
-                      <span className="text-[11px] text-slate-400">{n.time}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              onClose={() => setShowNotifications(false)}
+              isRead={isRead}
+              markAsRead={markAsRead}
+              markAllRead={markAllRead}
+              unreadCount={unreadNotificationsCount}
+              onNavigate={setDashboardTab}
+              buttonClassName="relative w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-purple-100 flex items-center justify-center text-slate-700 shadow-sm transition"
+            />
 
             {/* User Avatar Menu */}
             <button
@@ -534,7 +605,7 @@ export default function EmployeeDashboard({
                       <span>Active Employee</span>
                     </span>
                     <h1 className="text-2xl sm:text-[30px] font-extrabold text-[#160738] tracking-tight leading-tight">
-                      Good Morning, {currentUser.name}! <span className="inline-block">👋</span>
+                      {timeGreeting}, {currentUser.name}! <span className="inline-block">👋</span>
                     </h1>
                     <p className="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
                       Have a productive day ahead!
@@ -874,19 +945,19 @@ export default function EmployeeDashboard({
                         />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-2xl font-black text-[#110b37] leading-none">30</span>
+                        <span className="text-2xl font-black text-[#110b37] leading-none">{availableLeaveDays}</span>
                         <span className="text-[11px] font-medium text-slate-400 mt-0.5">Days</span>
                       </div>
                     </div>
 
                     {/* Legend */}
-                    <div className="space-y-3 text-xs flex-1 max-w-[140px]">
+                    <div className="space-y-2.5 text-xs flex-1 max-w-[140px]">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>
                           <span className="text-slate-600 font-medium">Available</span>
                         </div>
-                        <span className="font-bold text-[#110b37]">30</span>
+                        <span className="font-bold text-[#110b37]">{availableLeaveDays}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -902,6 +973,15 @@ export default function EmployeeDashboard({
                         </div>
                         <span className="font-bold text-[#110b37]">{pendingLeavesCount}</span>
                       </div>
+                      {rejectedLeavesCount > 0 && (
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span className="text-slate-600 font-medium">Rejected</span>
+                          </div>
+                          <span className="font-bold text-rose-600">{rejectedLeavesCount}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1061,9 +1141,17 @@ export default function EmployeeDashboard({
                     </button>
                   </div>
 
-                  <div className="space-y-3.5 my-auto">
-                    {notificationsList.map((act) => (
-                      <div key={act.id} className="flex items-center justify-between gap-3 py-1 border-b border-slate-100/70 last:border-b-0">
+                  <div className="space-y-2.5 my-auto">
+                    {notificationsList.slice(0, 3).map((act) => (
+                      <button
+                        type="button"
+                        key={act.id}
+                        onClick={() => {
+                          markAsRead(act.id);
+                          setDashboardTab(act.targetTab || "overview");
+                        }}
+                        className="w-full text-left flex items-center justify-between gap-3 py-1.5 px-2 -mx-2 rounded-xl hover:bg-purple-50/70 border-b border-slate-100/70 last:border-b-0 transition cursor-pointer"
+                      >
                         <div className="flex items-center gap-3 min-w-0">
                           {act.type === "success" && (
                             <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
@@ -1083,7 +1171,7 @@ export default function EmployeeDashboard({
                           <p className="text-xs font-semibold text-slate-700 truncate">{act.text}</p>
                         </div>
                         <span className="text-[11px] text-slate-400 flex-shrink-0 whitespace-nowrap">{act.time}</span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -1327,20 +1415,30 @@ export default function EmployeeDashboard({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {leaveRequestsList.map((l) => (
-                          <tr key={l.id}>
-                            <td className="py-3 font-semibold text-slate-800">{l.type}</td>
-                            <td className="py-3 text-slate-500">{l.dates}</td>
-                            <td className="py-3 font-medium text-slate-700">{l.days}</td>
-                            <td className="py-3">
-                              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                                l.status === "Approved" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
-                              }`}>
-                                {l.status}
-                              </span>
+                        {myLeaveRequests.length === 0 ? (
+                          <tr>
+                            <td colSpan="4" className="py-6 text-center text-slate-400">
+                              No leave requests submitted yet.
                             </td>
                           </tr>
-                        ))}
+                        ) : (
+                          myLeaveRequests.map((l) => (
+                            <tr key={l.id}>
+                              <td className="py-3 font-semibold text-slate-800">{l.type}</td>
+                              <td className="py-3 text-slate-500">{l.dates}</td>
+                              <td className="py-3 font-medium text-slate-700">{l.days}</td>
+                              <td className="py-3">
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                  l.status === "Approved"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : (l.status === "Rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700")
+                                }`}>
+                                  {l.status}
+                                </span>
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -1578,22 +1676,24 @@ export default function EmployeeDashboard({
                 </form>
               </div>
               <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-purple-100 shadow-sm">
-                <h3 className="font-bold text-base text-[#110b37] mb-4">My Support Tickets</h3>
+                <h3 className="font-bold text-base text-[#110b37] mb-1">My Support Tickets</h3>
+                <p className="text-[11px] text-slate-400 mb-4">Tickets raised here are routed directly to HR &amp; Admin Support.</p>
                 <div className="space-y-3">
-                  {tickets.map((t) => (
-                    <div key={t.id} className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono font-bold text-[#7c3aed]">{t.id}</span>
-                          <span className="text-xs font-bold text-[#110b37]">{t.subject}</span>
+                  {myTicketsList.map((t) => (
+                      <div key={t.id} className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-mono font-bold text-[#7c3aed]">{t.id}</span>
+                            <span className="text-xs font-bold text-[#110b37]">{t.subject}</span>
+                          </div>
+                          {t.details && <p className="text-[11px] text-slate-600 mt-1">{t.details}</p>}
+                          <p className="text-[11px] text-slate-400 mt-0.5">{t.category} • {t.date} • Routed to HR &amp; Admin</p>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5">{t.category} • {t.date}</p>
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex-shrink-0 ${
+                          t.status === "Resolved" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                        }`}>{t.status}</span>
                       </div>
-                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                        t.status === "Resolved" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
-                      }`}>{t.status}</span>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
             </div>
@@ -1697,7 +1797,7 @@ export default function EmployeeDashboard({
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-6 right-6 z-50 bg-[#17083b] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-top duration-300">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#17083b] text-white px-5 py-3 rounded-2xl shadow-2xl border border-purple-500/30 flex items-center gap-3 animate-in slide-in-from-bottom duration-300">
           <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-xs shadow">
             ✓
           </div>
